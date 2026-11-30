@@ -47,9 +47,9 @@ export const usePop = (delay: number, damping = 12) => {
  * Price line (30 days when the history goes back that far) that draws itself, with a price scale on the left, this week shaded
  * and a live price dot.
  */
-export const Chart: React.FC<{series: number[]; color: string; delay: number; w?: number; h?: number; days?: number; recent?: string; series2?: number[]; legend?: [string, string]}> = ({series, color, delay, w = 940, h = 360, days = 7, recent = 'this week', series2, legend}) => {
+export const Chart: React.FC<{series: number[]; color: string; delay: number; w?: number; h?: number; days?: number; recent?: string; series2?: number[]; legend?: [string, string]; clean?: boolean}> = ({series, color, delay, w = 940, h = 360, days = 7, recent = 'this week', series2, legend, clean = false}) => {
   const frame = useCurrentFrame();
-  const G = 118; // gutter for the price labels
+  const G = clean ? 0 : 118; // gutter for the price labels; `clean` draws the line alone, no scale or captions
   const s = series.filter((v) => Number.isFinite(v));
   // A second printing shares the scale; it is right-aligned so both lines end on today.
   const s2 = (series2 ?? []).filter((v) => Number.isFinite(v)).slice(-s.length);
@@ -75,7 +75,7 @@ export const Chart: React.FC<{series: number[]; color: string; delay: number; w?
   const pulse = 1 + 0.25 * Math.sin(frame / 4);
   return (
     <svg width={w} height={h + 56} viewBox={`0 0 ${w} ${h + 56}`} style={{overflow: 'visible'}}>
-      {ticks.map((v, i) => (
+      {clean ? null : ticks.map((v, i) => (
         <g key={v} opacity={scale}>
           <line x1={G} y1={y(v)} x2={w} y2={y(v)} stroke={C.line} strokeWidth={2} strokeDasharray="6 10" />
           <text x={G - 16} y={y(v) + 10} textAnchor="end" fill={C.dim} fontSize={28} fontWeight={600} fontFamily={FONT}>{labels[i]}</text>
@@ -88,9 +88,9 @@ export const Chart: React.FC<{series: number[]; color: string; delay: number; w?
       <circle cx={head.x} cy={head.y} r={22 * pulse} fill={color} opacity={0.25} />
       <circle cx={head.x} cy={head.y} r={13} fill={color} />
       <line x1={G} y1={h} x2={w} y2={h} stroke={C.line} strokeWidth={2} />
-      <text x={G} y={h + 44} fill={C.faint} fontSize={28} fontFamily={FONT}>{s.length - 1} days ago</text>
-      {split ? <text x={narrow ? w : x(wk) + 10} y={h + 44} textAnchor={narrow ? 'end' : 'start'} fill={C.dim} fontSize={28} fontFamily={FONT} opacity={shade}>{recent}</text> : null}
-      {legend && s2.length > 1 ? (
+      {clean ? null : <text x={G} y={h + 44} fill={C.faint} fontSize={28} fontFamily={FONT}>{s.length - 1} days ago</text>}
+      {split && !clean ? <text x={narrow ? w : x(wk) + 10} y={h + 44} textAnchor={narrow ? 'end' : 'start'} fill={C.dim} fontSize={28} fontFamily={FONT} opacity={shade}>{recent}</text> : null}
+      {legend && s2.length > 1 && !clean ? (
         <g opacity={scale} fontFamily={FONT} fontSize={28} fontWeight={600}>
           <line x1={G + 16} y1={-26} x2={G + 66} y2={-26} stroke={color} strokeWidth={8} strokeLinecap="round" />
           <text x={G + 80} y={-16} fill={C.dim}>{legend[0]}</text>
@@ -125,6 +125,27 @@ export const Header: React.FC<{week: string; count?: number; pos?: number; dots?
           }} />
         </div>
       ) : null}
+    </div>
+  );
+};
+
+/** Faint chevrons that drift up for a gainer and down for a loser, behind a card slide. */
+export const Drift: React.FC<{up: boolean; color: string}> = ({up, color}) => {
+  const frame = useCurrentFrame();
+  const GAP = 300, ROWS = 8;
+  const cols = [{x: 110, s: 150, v: 5.5}, {x: 470, s: 230, v: 8}, {x: 800, s: 180, v: 6.5}];
+  const fade = interpolate(frame, [0, 20], [0, 1], {extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', inset: 0, overflow: 'hidden', opacity: 0.075 * fade}}>
+      {cols.map((c, k) => Array.from({length: ROWS}).map((_, i) => {
+        const travel = (frame * c.v + k * 90) % GAP;
+        const y = up ? i * GAP - travel : (i - 1) * GAP + travel;
+        return (
+          <svg key={`${k}-${i}`} width={c.s} height={c.s} viewBox="0 0 100 100" style={{position: 'absolute', left: c.x, top: y, transform: up ? 'none' : 'rotate(180deg)'}}>
+            <polyline points="12,68 50,30 88,68" fill="none" stroke={color} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        );
+      }))}
     </div>
   );
 };

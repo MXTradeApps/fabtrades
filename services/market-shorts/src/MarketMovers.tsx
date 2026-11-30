@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Backdrop, CardArt, Chart, Header, useCount, usePop} from './parts';
+import {Backdrop, CardArt, Chart, Drift, Header, useCount, usePop} from './parts';
 import {C, FONT, FPS, Mover, SAFE, Week, layout, pct, round$, usd} from './types';
 
 const color = (m: Mover) => (m.new >= m.old ? C.up : C.down);
@@ -54,7 +54,7 @@ const Thumbnail: React.FC<{w: Week; dur: number}> = ({w, dur}) => {
             const size = Math.min(170, 730 / (0.7 * Math.max(line.length, 4))); // keeps the widest line inside the frame
             return (
               <div key={i} style={{
-                fontSize: size, fontWeight: 900, fontStyle: 'italic', lineHeight: 1.02, letterSpacing: -2, textTransform: 'uppercase', whiteSpace: 'nowrap',
+                fontSize: size, fontWeight: 900, fontStyle: 'italic', lineHeight: 1.02, letterSpacing: -2, textTransform: t.keepCase ? 'none' : 'uppercase', whiteSpace: 'nowrap',
                 color: i === hi ? C.accentText : '#FFFFFF',
                 WebkitTextStroke: `${Math.round(size * 0.12)}px #17110D`, paintOrder: 'stroke fill',
                 textShadow: '0 14px 0 rgba(0,0,0,.55), 0 26px 50px rgba(0,0,0,.7)',
@@ -138,8 +138,31 @@ const Hook: React.FC<{w: Week; dur: number}> = ({w, dur}) => {
   );
 };
 
-/** 5s per card: art pops in, percent and price count, the chart draws itself. */
-const CardScene: React.FC<{w: Week; i: number; dur: number}> = ({w, i, dur}) => {
+/** One big number that slams in when it is said: "68 / COPIES SOLD YESTERDAY". */
+const Stat: React.FC<{value: number; label: string; prefix?: string; suffix?: string; color: string}> = ({value, label, prefix = '', suffix = '', color: col}) => {
+  const frame = useCurrentFrame();
+  const slam = usePop(0, 9);
+  const n = useCount(0, value, 2, 16);
+  const labelIn = usePop(7);
+  const shake = frame < 10 ? Math.sin(frame * 2.6) * (10 - frame) * 0.9 : 0;
+  const ring = interpolate(frame, [0, 22], [0, 1], {extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `translate(${shake}px, ${shake * 0.5}px)`}}>
+      <div style={{position: 'absolute', width: 300, height: 300, borderRadius: '50%', border: `10px solid ${col}`, opacity: (1 - ring) * 0.7, transform: `scale(${0.4 + ring * 2.4})`}} />
+      <div style={{fontSize: 250, fontWeight: 900, lineHeight: 0.92, letterSpacing: -8, color: col, fontVariantNumeric: 'tabular-nums', textShadow: '0 14px 60px rgba(0,0,0,.85)', opacity: Math.min(1, slam * 3), transform: `scale(${interpolate(slam, [0, 1], [2.6, 1])})`}}>{prefix}{Math.round(n)}{suffix}</div>
+      <div style={{fontSize: 50, fontWeight: 800, letterSpacing: 4, textTransform: 'uppercase', whiteSpace: 'nowrap', marginTop: 10, opacity: labelIn, transform: `translateY(${(1 - labelIn) * 30}px)`}}>{label}</div>
+    </div>
+  );
+};
+
+/** The old price, struck through. */
+const Was: React.FC<{old: number; size: number}> = ({old, size}) => (
+  <span style={{fontSize: size, fontWeight: 700, color: C.faint, textDecoration: 'line-through', textDecorationThickness: Math.max(3, size / 12), fontVariantNumeric: 'tabular-nums'}}>{usd(old)}</span>
+);
+
+/** One card: art pops in, the percent slams, the price counts, the line draws itself, and each stat lands when it is said. */
+const CardScene: React.FC<{w: Week; i: number; dur: number; from: number}> = ({w, i, dur, from}) => {
+  const frame = useCurrentFrame();
   const m = w.cards[i];
   const col = color(m);
   const p = pct(m);
@@ -149,44 +172,61 @@ const CardScene: React.FC<{w: Week; i: number; dur: number}> = ({w, i, dur}) => 
   const pctIn = usePop(8, 9);
   const nameIn = usePop(14);
   const whyIn = usePop(70);
-  const ago = w.period?.ago ?? 'a week ago';
   const also = m.also ?? {printing: '', old: 1, new: 1};
   const n2 = useCount(0, Math.round(((also.new - also.old) / also.old) * 100), 22, 26);
   const price2 = useCount(also.old, also.new, 26, 34);
   const alsoIn = usePop(18);
+  const shake = frame > 8 && frame < 18 ? Math.sin(frame * 2.4) * (18 - frame) * 0.7 : 0;
+  // Stats, in the order they are said. Each one stays until the next, or the end of the slide.
+  const stats = (m.stats ?? []).map((s) => ({...s, f: s.at === undefined ? 75 : Math.max(20, Math.round(s.at * FPS) - from)})).sort((a, b) => a.f - b.f);
+  const first = stats[0]?.f ?? 1e9;
+  const dim = interpolate(frame, [first - 4, first + 6], [1, 0.12], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const pctSize = signed(p).length > 4 ? 150 : 180;
   return (
     <Scene dur={dur}>
-      <div style={{position: 'absolute', top: 285, left: 70, fontSize: 40, fontWeight: 800, letterSpacing: 3, color: col, opacity: tagIn, transform: `translateX(${(1 - tagIn) * -80}px)`}}>
+      <Drift up={p >= 0} color={col} />
+      <div style={{position: 'absolute', top: 285, left: 70, fontSize: 44, fontWeight: 800, letterSpacing: 3, color: col, opacity: tagIn, transform: `translateX(${(1 - tagIn) * -80}px)`}}>
         {p >= 0 ? '▲' : '▼'} {m.tag}
       </div>
-      <div style={{position: 'absolute', top: 360, left: 70}}><CardArt m={m} width={380} delay={2} from={1.5} /></div>
+      <div style={{position: 'absolute', top: 370, left: 70}}><CardArt m={m} width={400} delay={2} from={1.5} /></div>
       {m.also ? (
-        // Two printings of the same card, stacked: finish, percent, price now and before.
-        <div style={{position: 'absolute', top: 350, left: 490, right: 30}}>
-          {[{label: finish(m.printing), old: m.old, pc: n, now: price, c: col}, {label: finish(m.also.printing), old: m.also.old, pc: n2, now: price2, c: m.also.new >= m.also.old ? C.up : C.down}].map((r, k) => (
-            <div key={k} style={{marginTop: k ? 22 : 0, paddingTop: k ? 20 : 0, borderTop: k ? `2px solid ${C.line}` : 'none', opacity: k ? alsoIn : 1, transform: `translateY(${k ? (1 - alsoIn) * 30 : 0}px)`}}>
+        // Two printings of the same card, stacked: finish, percent, old price struck through and the price now.
+        <div style={{position: 'absolute', top: 362, left: 510, right: 30}}>
+          {[{label: finish(m.printing), old: m.old, pc: n, now: price, c: col, pop: pctIn}, {label: finish(m.also.printing), old: m.also.old, pc: n2, now: price2, c: m.also.new >= m.also.old ? C.up : C.down, pop: alsoIn}].map((r, k) => (
+            <div key={k} style={{marginTop: k ? 30 : 0, paddingTop: k ? 26 : 0, borderTop: k ? `2px solid ${C.line}` : 'none', opacity: k ? alsoIn : 1}}>
               <div style={{fontSize: 30, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: C.dim}}>{r.label}</div>
-              <div style={{fontSize: 108, fontWeight: 900, lineHeight: 1.02, letterSpacing: -4, color: r.c}}>{signed(r.pc)}</div>
-              <div style={{fontSize: 62, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1}}>{usd(r.now)}</div>
-              <div style={{fontSize: 30, color: C.dim, marginTop: 2}}>was {usd(r.old)} {ago}</div>
+              <div style={{fontSize: 124, fontWeight: 900, lineHeight: 1.02, letterSpacing: -5, color: r.c, transformOrigin: 'left center', transform: `scale(${interpolate(r.pop, [0, 1], [1.6, 1])})`}}>{signed(r.pc)}</div>
+              <div style={{display: 'flex', alignItems: 'baseline', gap: 18, marginTop: 4}}>
+                <Was old={r.old} size={40} />
+                <span style={{fontSize: 70, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1}}>{usd(r.now)}</span>
+              </div>
             </div>
           ))}
         </div>
       ) : (
-        <div style={{position: 'absolute', top: 365, left: 490, right: 40}}>
-          <div style={{fontSize: 150, fontWeight: 900, lineHeight: 1, letterSpacing: -6, color: col, transformOrigin: 'left center', transform: `scale(${interpolate(pctIn, [0, 1], [1.7, 1])})`, opacity: Math.min(1, pctIn * 3)}}>{signed(n)}</div>
-          <div style={{fontSize: 90, fontWeight: 800, marginTop: 24, fontVariantNumeric: 'tabular-nums'}}>{usd(price)}</div>
-          <div style={{fontSize: 40, color: C.dim, marginTop: 6}}>was {usd(m.old)}<br />{ago}</div>
-          {m.priceLabel ? <div style={{fontSize: 30, color: C.faint, marginTop: 12}}>{m.priceLabel}</div> : null}
+        <div style={{position: 'absolute', top: 400, left: 510, right: 30, transform: `translate(${shake}px, ${shake * 0.5}px)`}}>
+          <div style={{fontSize: pctSize, fontWeight: 900, lineHeight: 1, letterSpacing: -7, color: col, transformOrigin: 'left center', transform: `scale(${interpolate(pctIn, [0, 1], [1.9, 1])})`, opacity: Math.min(1, pctIn * 3)}}>{signed(n)}</div>
+          <div style={{fontSize: 112, fontWeight: 800, marginTop: 34, fontVariantNumeric: 'tabular-nums', lineHeight: 1}}>{usd(price)}</div>
+          <div style={{marginTop: 18}}><Was old={m.old} size={56} /></div>
         </div>
       )}
-      <div style={{position: 'absolute', top: 925, left: 70, right: 70, opacity: nameIn, transform: `translateY(${(1 - nameIn) * 40}px)`}}>
-        <div style={{fontSize: m.name.length > 26 ? 50 : 60, fontWeight: 800, lineHeight: 1.08}}>{m.name}</div>
-        <div style={{fontSize: 30, fontWeight: 500, color: C.dim, marginTop: 10}}>{m.also ? [...m.printing.split(' · ').slice(0, -1), m.priceLabel].filter(Boolean).join(' · ') : m.printing}</div>
+      <div style={{position: 'absolute', top: 962, left: 70, right: 70, opacity: nameIn, transform: `translateY(${(1 - nameIn) * 40}px)`}}>
+        <div style={{fontSize: m.name.length > 26 ? 54 : 64, fontWeight: 800, lineHeight: 1.08, whiteSpace: 'nowrap'}}>{m.name}</div>
+        {m.also ? null : <div style={{fontSize: 34, fontWeight: 600, color: C.dim, marginTop: 8}}>{finish(m.printing)}</div>}
       </div>
-      <div style={{position: 'absolute', top: m.also?.series ? 1125 : 1085, left: 70}}><Chart series={m.series} color={col} delay={24} w={SAFE.rail - 70} h={m.why ? 200 : m.also?.series ? 290 : 330} days={w.period?.days} recent={w.period?.recent} series2={m.also?.series} legend={m.also ? [finish(m.printing), finish(m.also.printing)] : undefined} /></div>
+      <div style={{position: 'absolute', top: 1120, left: 70, opacity: dim}}>
+        <Chart clean series={m.series} color={col} delay={24} w={SAFE.rail - 70} h={m.why ? 220 : 310} days={w.period?.days} recent={w.period?.recent} series2={m.also?.series} />
+      </div>
+      {stats.map((s, k) => {
+        const len = Math.max(1, (stats[k + 1]?.f ?? dur) - s.f);
+        return (
+          <Sequence key={k} from={s.f} durationInFrames={len} layout="none">
+            <div style={{position: 'absolute', top: 1090, left: 70, width: SAFE.rail - 70, height: 370}}><Stat value={s.value} label={s.label} prefix={s.prefix} suffix={s.suffix} color={col} /></div>
+          </Sequence>
+        );
+      })}
       {m.why ? (
-        <div style={{position: 'absolute', top: 1365, left: 70, right: 1080 - SAFE.rail, fontSize: 36, fontWeight: 700, padding: '14px 22px', borderRadius: 20, background: C.panel, borderLeft: `8px solid ${col}`, opacity: whyIn, transform: `translateY(${(1 - whyIn) * 30}px)`}}>{m.why}</div>
+        <div style={{position: 'absolute', top: 1375, left: 70, right: 1080 - SAFE.rail, fontSize: 36, fontWeight: 700, padding: '14px 22px', borderRadius: 20, background: C.panel, borderLeft: `8px solid ${col}`, opacity: whyIn * dim, transform: `translateY(${(1 - whyIn) * 30}px)`}}>{m.why}</div>
       ) : null}
     </Scene>
   );
@@ -286,7 +326,7 @@ export const MarketMovers: React.FC<Week> = (w) => {
         <Sequence from={introAt} durationInFrames={l.hook.dur - introAt}><Intro w={w} dur={l.hook.dur - introAt} /></Sequence>
       ) : null}
       {l.cards.map((c, i) => (
-        <Sequence key={i} from={c.from} durationInFrames={c.dur}><CardScene w={w} i={i} dur={c.dur} /></Sequence>
+        <Sequence key={i} from={c.from} durationInFrames={c.dur}><CardScene w={w} i={i} dur={c.dur} from={c.from} /></Sequence>
       ))}
       <Sequence from={l.end.from} durationInFrames={l.end.dur}><End w={w} /></Sequence>
       {(w.shots ?? []).map((sh, i) => {

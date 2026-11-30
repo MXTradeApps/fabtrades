@@ -64,6 +64,16 @@ A card can say which price it shows with `"priceLabel": "lowest listing price"`,
 
 Both printings get their own percent and price, and the second one is drawn as a dotted line on the same chart.
 
+## Big numbers on a card slide
+
+To slam a number over the chart at the moment you say it, add `stats` to a card:
+
+```json
+"stats": [ { "at": 48.0, "value": 68, "label": "copies sold yesterday" }, { "at": 59.8, "value": 7, "label": "listings left" } ]
+```
+
+`at` is the second in the audio where it lands (2.5 seconds into the slide if left out). The number counts up, the chart fades behind it, and each one stays until the next or the end of the slide. `prefix` and `suffix` are optional, e.g. `"suffix": "+"`.
+
 ## Emphasis pictures
 
 To show a picture over the middle of the video for a few seconds (a stream screenshot, a stats graphic):
@@ -86,7 +96,7 @@ Add your own words for the opening card to the data file:
 "thumbnail": { "lines": ["Perforate", "up 69%", "in one week!"], "card": 0, "highlight": 2 }
 ```
 
-The video then opens on a card with the Flesh and Blood logo, the FAB Trades logo top right, that card's art, and your words in big outlined type over it. `card` is which card's art to use (0 is the first) and `highlight` is the line that gets the accent colour (the last one by default). Each line is sized to fit, so shorter lines come out bigger.
+The video then opens on a card with the Flesh and Blood logo, the FAB Trades logo top right, that card's art, and your words in big outlined type over it. `card` is which card's art to use (0 is the first) and `highlight` is the line that gets the accent colour (the last one by default). Each line is sized to fit, so shorter lines come out bigger. Lines are shown in capitals; add `"keepCase": true` to show them as typed.
 
 `npm run thumbnail -- data/week-YYYY-MM-DD.json` saves the same card as `out/week-YYYY-MM-DD-thumbnail.png`.
 

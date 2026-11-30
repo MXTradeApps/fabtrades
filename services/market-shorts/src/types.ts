@@ -10,6 +10,9 @@ export type Mover = {
   priceLabel?: string; // which price this is, shown under it, e.g. "lowest listing"
   // A second printing of the same card on the same slide (e.g. the foil next to the non-foil).
   also?: {printing: string; old: number; new: number; series?: number[]};
+  // Big numbers that slam in over the chart when you say them, e.g. {"at": 48, "value": 68, "label": "copies sold yesterday"}.
+  // `at` is seconds from the start of the audio (2.5s into the slide if left out); `suffix` is e.g. "+".
+  stats?: {at?: number; value: number; label: string; prefix?: string; suffix?: string}[];
 };
 
 export type Week = {
@@ -17,7 +20,8 @@ export type Week = {
   hook?: {line: string; sub?: string}; // optional override for the opening line
   // Opening card that doubles as the thumbnail: your words in big type over a card's art.
   // `card` is which card's art to use (0 = first), `highlight` which line gets the accent colour (default: last).
-  thumbnail?: {lines: string[]; highlight?: number; card?: number};
+  // `keepCase` shows the lines as typed instead of in capitals (for "BnR").
+  thumbnail?: {lines: string[]; highlight?: number; card?: number; keepCase?: boolean};
   // How far back "old" is. Default is a week. For a 2-day video: {"days": 2, "ago": "2 days ago", "recent": "last 2 days"}.
   period?: {days: number; ago: string; recent: string};
   // Optional second opening screen, shown from `at` seconds until the first card: big title
