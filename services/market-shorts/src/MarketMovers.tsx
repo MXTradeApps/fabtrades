@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, continueRender, delayRender, interpolate, interpolateColors, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Backdrop, CardArt, Chart, Drift, Header, useCount, usePop} from './parts';
+import {Backdrop, CardArt, Chart, Header, useCount, usePop} from './parts';
 import {C, FONT, FPS, Mover, SAFE, Week, layout, pct, round$, usd} from './types';
 
 const color = (m: Mover) => (m.new >= m.old ? C.up : C.down);
@@ -184,7 +184,6 @@ const CardScene: React.FC<{w: Week; i: number; dur: number; from: number}> = ({w
   const pctSize = signed(p).length > 4 ? 150 : 180;
   return (
     <Scene dur={dur}>
-      <Drift up={p >= 0} color={col} />
       <div style={{position: 'absolute', top: 285, left: 70, fontSize: 44, fontWeight: 800, letterSpacing: 3, color: col, opacity: tagIn, transform: `translateX(${(1 - tagIn) * -80}px)`}}>
         {p >= 0 ? '▲' : '▼'} {m.tag}
       </div>
@@ -214,8 +213,8 @@ const CardScene: React.FC<{w: Week; i: number; dur: number; from: number}> = ({w
         <div style={{fontSize: m.name.length > 26 ? 54 : 64, fontWeight: 800, lineHeight: 1.08, whiteSpace: 'nowrap'}}>{m.name}</div>
         {m.also ? null : <div style={{fontSize: 34, fontWeight: 600, color: C.dim, marginTop: 8}}>{finish(m.printing)}</div>}
       </div>
-      <div style={{position: 'absolute', top: 1120, left: 70, opacity: dim}}>
-        <Chart clean series={m.series} color={col} delay={24} w={SAFE.rail - 70} h={m.why ? 220 : 310} days={w.period?.days} recent={w.period?.recent} series2={m.also?.series} />
+      <div style={{position: 'absolute', top: m.also?.series ? 1130 : 1110, left: 70, opacity: dim}}>
+        <Chart series={m.series} color={col} delay={24} w={SAFE.rail - 70} h={m.why ? 200 : m.also?.series ? 270 : 290} days={w.period?.days} recent={w.period?.recent} series2={m.also?.series} legend={m.also ? [finish(m.printing), finish(m.also.printing)] : undefined} />
       </div>
       {stats.map((s, k) => {
         const len = Math.max(1, (stats[k + 1]?.f ?? dur) - s.f);
