@@ -55,12 +55,18 @@ class ScanScreen extends ConsumerStatefulWidget {
     super.key,
     this.destination = ScanDestination.detail,
     this.tradeSide,
+    this.noMatchAfterFrames = 20,
   }) : assert(
           destination != ScanDestination.trade || tradeSide != null,
           'tradeSide is required when destination is trade',
         );
 
   final ScanDestination destination;
+
+  /// Camera frames read in a row without identifying a card before one
+  /// `scan_no_match` event is sent. At the scanner's rate limit the default is
+  /// about seven seconds of looking.
+  final int noMatchAfterFrames;
 
   /// Required when [destination] is [ScanDestination.trade].
   final TradeSide? tradeSide;
@@ -172,6 +178,22 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   int _framesReceived = 0;
   int _framesProcessed = 0;
 
+  // What happened while the scanner was open, reported once in `scan_closed`
+  // so a visit that ends without a match can be told apart: never aimed at a
+  // card (no text), read text that matched nothing, or kept seeing a card
+  // without locking on.
+  late final Analytics _analytics;
+  final _openFor = Stopwatch();
+  bool _cameraReady = false;
+  bool _frameHadText = false;
+  int _framesWithText = 0;
+  int _framesWithCandidate = 0;
+  int _framesSinceLock = 0;
+  int _cardsMatched = 0;
+  int _cardsAdded = 0;
+  int _typedLookups = 0;
+  bool _noMatchReported = false;
+
   /// Repaints the overlay once a second while diagnostics are shown, so the
   /// counters / "last frame X s ago" stay live even when no frames arrive.
   Timer? _diagTicker;
@@ -238,9 +260,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    ref
-        .read(analyticsProvider)
-        .capture('scan_opened', {'destination': _destinationLabel});
+    // Kept for [dispose], where `ref` can no longer be read.
+    _analytics = ref.read(analyticsProvider);
+    _openFor.start();
+    _analytics.capture('scan_opened', {'destination': _destinationLabel});
     ShowcaseView.register(
       scope: OnboardingKeys.scanScope,
       disableMovingAnimation: true,
@@ -266,6 +289,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
   @override
   void dispose() {
+    _analytics.capture('scan_closed', {
+      'destination': _destinationLabel,
+      'seconds_open': _openFor.elapsed.inSeconds,
+      'camera_ready': _cameraReady,
+      'frames_processed': _framesProcessed,
+      'frames_with_text': _framesWithText,
+      'frames_with_candidate': _framesWithCandidate,
+      'cards_matched': _cardsMatched,
+      'cards_added': _cardsAdded,
+      'typed_lookups': _typedLookups,
+    });
     WidgetsBinding.instance.removeObserver(this);
     ShowcaseView.getNamed(OnboardingKeys.scanScope).unregister();
     _diagTicker?.cancel();
@@ -411,6 +445,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     try {
       await controller.startImageStream(_processImage);
       _streaming = true;
+      _cameraReady = true;
       if (mounted && _statusMessage == null) {
         setState(() => _statusMessage = 'Point at a card to identify it.');
       }
@@ -444,6 +479,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     _processing = true;
     _lastProcessedAt = now;
     _framesProcessed++;
+    _frameHadText = false;
     try {
       final rotation = _rotationDegrees();
       if (rotation == null) {
@@ -529,6 +565,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               .processImage(input)
               .timeout(const Duration(seconds: 3));
           if (!mounted || _locked) return;
+          _frameHadText = result.text.trim().isNotEmpty;
 
           // Same upright space as the hasher — use hashRotation, not ML Kit's
           // metadata rotation (iOS buffers are already upright).
@@ -680,7 +717,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         'bpr=${image.planes.isEmpty ? 0 : image.planes.first.bytesPerRow} '
         'hashMs=$hashMs ocrMs=$ocrMs totalMs=${frameSw.elapsedMilliseconds}',
       );
+      _framesSinceLock++;
+      if (_frameHadText) _framesWithText++;
+      if (matches.isNotEmpty) _framesWithCandidate++;
       if (matches.isEmpty) {
+        _maybeReportNoMatch();
         if (_pendingKey != null) {
           _pendingMisses++;
           debugPrint(
@@ -717,9 +758,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           'totalMs=${frameSw.elapsedMilliseconds}',
         );
         await _lockOn(locked.isNotEmpty ? locked : matches);
-      } else if (mounted) {
-        setState(() => _statusMessage =
-            'Reading ${matches.first.name}… hold steady.');
+      } else {
+        _maybeReportNoMatch();
+        if (mounted) {
+          setState(() => _statusMessage =
+              'Reading ${matches.first.name}… hold steady.');
+        }
       }
     } catch (e, s) {
       _recordDiag('frame err=$e');
@@ -813,8 +857,26 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   /// [fuseScanCandidates] routinely drop promo and alternate-art printings of
   /// a correctly identified card; expanding after lock is how the user can
   /// still pick the printing they're holding.
+  /// Sends `scan_no_match` once per visit, after the camera has looked for
+  /// [ScanScreen.noMatchAfterFrames] frames in a row without locking on.
+  void _maybeReportNoMatch() {
+    if (_noMatchReported || _framesSinceLock < widget.noMatchAfterFrames) {
+      return;
+    }
+    _noMatchReported = true;
+    _analytics.capture('scan_no_match', {
+      'destination': _destinationLabel,
+      'seconds_open': _openFor.elapsed.inSeconds,
+      'frames_processed': _framesProcessed,
+      'frames_with_text': _framesWithText,
+      'frames_with_candidate': _framesWithCandidate,
+    });
+  }
+
   Future<void> _lockOn(List<CardModel> matches) async {
     _locked = true;
+    _framesSinceLock = 0;
+    _cardsMatched++;
     await _stopStream();
     if (!mounted) return;
     final catalog = ref.read(catalogProvider).asData?.value ?? const [];
@@ -894,6 +956,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   }
 
   void _captureCardAdded(CardModel card) {
+    _cardsAdded++;
     ref.read(analyticsProvider).capture('scan_card_added', {
       'card_id': card.id,
       'destination': _destinationLabel,
@@ -910,6 +973,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       _pendingMisses = 0;
       _statusMessage = 'Point at a card to identify it.';
     });
+    _framesSinceLock = 0;
     if (_controller == null) {
       await _initCamera();
     } else {
@@ -963,6 +1027,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   /// (e.g. `FAB428`) also promotes that printing into the best-matches prefix.
   Future<void> _lookup(String text) async {
     _locked = true;
+    _typedLookups++;
     await _stopStream();
     final parsed = parseScanNumber(text);
     setState(() {

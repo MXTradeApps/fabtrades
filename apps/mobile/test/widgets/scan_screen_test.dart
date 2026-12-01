@@ -107,6 +107,7 @@ void main() {
     TradeSide? tradeSide,
     List<CardModel>? cards,
     List<Override> overrides = const [],
+    int noMatchAfterFrames = 20,
   }) async {
     // A phone-shaped surface: the camera viewport is laid out for portrait.
     tester.view.physicalSize = const Size(1170, 2532);
@@ -120,7 +121,11 @@ void main() {
 
     final container = await pumpApp(
       tester,
-      ScanScreen(destination: destination, tradeSide: tradeSide),
+      ScanScreen(
+        destination: destination,
+        tradeSide: tradeSide,
+        noMatchAfterFrames: noMatchAfterFrames,
+      ),
       catalog: cards ?? catalog,
       // The first-run coach marks would sit on top of the screen under test.
       seed: {
@@ -695,6 +700,74 @@ void main() {
 
       expect(camera.availableCamerasCalls, 1);
       expect(find.text('Camera unavailable'), findsOneWidget);
+    });
+
+    testWidgets('looking without a match is reported once', (tester) async {
+      await pumpScan(tester, noMatchAfterFrames: 3);
+      ocr.reads = [FakeTextRecognizer.card('Lorem ipsum dolor')];
+
+      await frame(tester);
+      await frame(tester);
+      expect(analytics.count('scan_no_match'), 0);
+
+      await frame(tester);
+      await frame(tester);
+
+      expect(analytics.count('scan_no_match'), 1);
+      final props = analytics.propertiesOf('scan_no_match')!;
+      expect(props['destination'], 'detail');
+      expect(props['frames_processed'], 3);
+      expect(props['frames_with_text'], 3);
+      expect(props['frames_with_candidate'], 0);
+    });
+
+    testWidgets('a card that locks on is not reported as a miss',
+        (tester) async {
+      await pumpScan(tester, noMatchAfterFrames: 2);
+      ocr.reads = [FakeTextRecognizer.card('Command and Conquer')];
+
+      await frame(tester);
+      await frame(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Found Command and Conquer.'), findsOneWidget);
+      expect(analytics.count('scan_no_match'), 0);
+    });
+
+    testWidgets('closing reports what happened while the scanner was open',
+        (tester) async {
+      await pumpScan(tester);
+      ocr.reads = [FakeTextRecognizer.card('Command and Conquer')];
+      await frame(tester);
+      await frame(tester);
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester);
+
+      final props = analytics.propertiesOf('scan_closed')!;
+      expect(props['destination'], 'detail');
+      expect(props['camera_ready'], isTrue);
+      expect(props['frames_processed'], 2);
+      expect(props['frames_with_text'], 2);
+      expect(props['frames_with_candidate'], 2);
+      expect(props['cards_matched'], 1);
+      expect(props['cards_added'], 0);
+      expect(props['typed_lookups'], 0);
+      expect(props['seconds_open'], isA<int>());
+    });
+
+    testWidgets('closing without a camera says the camera never started',
+        (tester) async {
+      await pumpScan(tester, platform: FakeCameraPlatform(cameras: const []));
+
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester);
+
+      final props = analytics.propertiesOf('scan_closed')!;
+      expect(props['camera_ready'], isFalse);
+      expect(props['frames_processed'], 0);
+      expect(props['cards_matched'], 0);
     });
 
     testWidgets('releases the camera when the screen closes', (tester) async {

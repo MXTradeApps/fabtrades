@@ -230,7 +230,9 @@ Automatic (free): `Application Opened`, `Application Backgrounded`, `Application
 | `scan_opened` | screen opened | `destination` (`detail`/`trade_theirs`/`trade_mine`/`binder`) |
 | `card_scanned` | match locked | `card_id`, `card_name`, `destination` |
 | `scan_card_added` | user confirms add after lock | `card_id`, `destination` |
-| `scan_failed` | recognition gave up / user backs out with no match — instrument whatever failure signal exists | `destination` |
+| `scan_failed` | the camera could not start (no camera, permission denied, init error) | `destination`, `error_type` |
+| `scan_no_match` | once per visit, after ~7 s of camera frames (20 in a row) without locking onto a card | `destination`, `seconds_open`, `frames_processed`, `frames_with_text`, `frames_with_candidate` |
+| `scan_closed` | scanner screen closed | `destination`, `seconds_open`, `camera_ready`, `frames_processed`, `frames_with_text`, `frames_with_candidate`, `cards_matched`, `cards_added`, `typed_lookups` |
 | `scan_permission_denied` | camera permission denied | — |
 
 ### 3.5 Trade balancer (core feature — instrument thoroughly)
