@@ -138,7 +138,7 @@ describe('generateTradeOffer', () => {
     expect(offer).toContain('+ $110 cash from me');
     expect(offer).toContain('**For your**');
     expect(offer).toContain('RF EA Dead Threads 450');
-    expect(offer).toContain('Priced via TCGPlayer');
+    expect(offer).toContain('Priced via TCGplayer');
     expect(offer).toContain('Balanced on fabtrades.net');
     expect(offer.endsWith('\n')).toBe(true);
   });

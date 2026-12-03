@@ -178,9 +178,9 @@ export const generateTradeOffer = ({
 
     lines.push('');
     if (dateLabel) {
-        lines.push(`Priced via TCGPlayer, ${dateLabel}`);
+        lines.push(`Priced via TCGplayer, ${dateLabel}`);
     } else {
-        lines.push('Priced via TCGPlayer');
+        lines.push('Priced via TCGplayer');
     }
     lines.push(`Balanced on ${siteUrl.replace(/^https?:\/\//, '')}`);
 
