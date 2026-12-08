@@ -13,6 +13,7 @@ import '../../core/models/binder.dart';
 import '../../core/models/binder_entry.dart';
 import '../../core/models/trade.dart';
 import '../../core/providers.dart';
+import '../auth/backup_notice.dart';
 import '../auth/sign_in_sheet.dart';
 import '../onboarding/onboarding_keys.dart';
 import '../onboarding/onboarding_provider.dart';
@@ -183,7 +184,11 @@ class _BinderScreenState extends ConsumerState<BinderScreen> {
                     ),
                 ],
               ),
-        body: openId == null
+        body: Column(
+          children: [
+            const BackupNotice(),
+            Expanded(
+              child: openId == null
             ? BinderGrid(
                 onOpen: (id) {
                   ref.read(binderFiltersProvider.notifier).clear();
@@ -198,6 +203,9 @@ class _BinderScreenState extends ConsumerState<BinderScreen> {
                     onAdd: () => _addBySearch(isWanted: true),
                   )
                 : BinderList(binderId: openId, pricing: pricing),
+            ),
+          ],
+        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         floatingActionButton: selectionBar ?? SizedBox(
           key: const Key('binderActionRow'),
