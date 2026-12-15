@@ -18,6 +18,7 @@ Future<bool> presentSignIn(
   BuildContext context, {
   String source = 'unknown',
   SignInCopy copy = SignInCopy.syncCollection,
+  bool useRootNavigator = false,
 }) async {
   // No WidgetRef here — this is a bare function, not a widget — so reach the
   // provider container directly rather than threading a ref through callers.
@@ -28,6 +29,7 @@ Future<bool> presentSignIn(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    useRootNavigator: useRootNavigator,
     routeSettings: const RouteSettings(name: 'Sign In'),
     builder: (_) => SignInSheet(copy: copy),
   );

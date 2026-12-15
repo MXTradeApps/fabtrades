@@ -16,6 +16,8 @@ import '../../core/logic/trade_offer.dart';
 import '../../core/models/card_model.dart';
 import '../../core/models/trade.dart';
 import '../../core/providers.dart';
+import '../auth/backup_prompt.dart';
+import '../auth/backup_prompt_policy.dart';
 import '../binder/photo_post_screen.dart';
 import '../onboarding/onboarding_keys.dart';
 import '../onboarding/showcase_theme.dart';
@@ -324,7 +326,11 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
       ),
     );
     // The trade is done and the draft is clear, so nothing is interrupted.
-    unawaited(ref.read(reviewPromptRepositoryProvider).recordTradeConfirmed());
+    final askedForRating =
+        await ref.read(reviewPromptRepositoryProvider).recordTradeConfirmed();
+    // One ask at a time: the backup prompt waits for a trade without a rating.
+    if (askedForRating || !context.mounted) return;
+    await maybePresentBackupPrompt(context, ref, BackupPromptTrigger.trade);
   }
 
   /// Copies the trade for Discord, where most remote trades are agreed: either

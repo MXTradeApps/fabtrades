@@ -7,6 +7,7 @@ import 'package:showcaseview/showcaseview.dart';
 import '../core/analytics/analytics.dart';
 import '../core/models/app_settings.dart';
 import '../core/providers.dart';
+import '../features/auth/backup_prompt.dart';
 import '../features/binder/binder_screen.dart';
 import '../features/lend/lend_screen.dart';
 import '../features/onboarding/onboarding_keys.dart';
@@ -86,6 +87,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   final _navObservers = List<NavigatorObserver>.generate(
     4,
     (_) => PosthogObserver(),
+  );
+  final _backupPromptKey = GlobalKey<BackupPromptHostState>();
+  late final _backupObservers = List<NavigatorObserver>.generate(
+    4,
+    (_) => BackupPromptRouteObserver(
+      () => _backupPromptKey.currentState?.reconsider(),
+    ),
   );
 
   // Note: the Scan feature (ScanScreen) is still implemented and can be
@@ -227,7 +235,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget _tabNavigator(int i) {
     return Navigator(
       key: _navKeys[i],
-      observers: [_navObservers[i]],
+      observers: [_navObservers[i], _backupObservers[i]],
       onGenerateInitialRoutes: (navigator, initialRoute) {
         return [
           MaterialPageRoute<void>(
@@ -255,7 +263,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final tradeCount = draft.haveCount + draft.wantCount;
 
     // System back pops the active tab stack before leaving the app.
-    return PopScope(
+    return BackupPromptHost(
+      key: _backupPromptKey,
+      activeNavigator: () => _activeNav,
+      child: PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
@@ -319,6 +330,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

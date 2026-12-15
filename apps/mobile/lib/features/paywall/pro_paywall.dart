@@ -41,6 +41,11 @@ import '../auth/sign_in_sheet.dart';
 ///
 /// [trigger] identifies what surfaced the paywall (e.g. `settings`,
 /// `price_history`, `binder_limit`), for analytics.
+/// True while the native paywall is on screen. Flutter's navigators cannot
+/// see it, so anything that would open a sheet unprompted checks this first.
+bool get isProPaywallOpen => _paywallsOpen > 0;
+int _paywallsOpen = 0;
+
 Future<bool> presentProPaywall(
   BuildContext context,
   WidgetRef ref, {
@@ -67,6 +72,7 @@ Future<bool> presentProPaywall(
   ref.read(analyticsProvider).capture('paywall_shown', {'trigger': trigger});
 
   final PaywallResult result;
+  _paywallsOpen++;
   try {
     result = onlyIfNeeded
         ? await RevenueCatUI.presentPaywallIfNeeded(
@@ -84,6 +90,8 @@ Future<bool> presentProPaywall(
       _showMessage(context, "Couldn't open FABTrades Pro. Please try again.");
     }
     return ref.read(isProProvider);
+  } finally {
+    _paywallsOpen--;
   }
 
   // The paywall purchases through the native SDK, so pull the entitlement back
