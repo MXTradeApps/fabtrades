@@ -222,26 +222,82 @@ export const trendingMovers = async (source, {
     return response.json();
 };
 
+// Printings per `fab_collection_value_history` request, and how many requests
+// run at once. One request for a whole large Binder ran past the database's
+// 3 second limit for signed-out-key requests, so the chart never loaded.
+const VALUE_HISTORY_CHUNK = 400;
+const VALUE_HISTORY_PARALLEL = 3;
+
+/** Adds per-chunk value history rows together by day, oldest first. */
+export const mergeValueHistoryRows = (chunks) => {
+    const byDay = new Map();
+    for (const rows of chunks) {
+        for (const row of Array.isArray(rows) ? rows : []) {
+            const day = String(row?.captured_on || '').slice(0, 10);
+            if (!day) continue;
+            const sum = byDay.get(day) || { cents: 0, priced: 0, unpriced: 0 };
+            // Whole cents, so adding chunks cannot drift off the 2-decimal totals.
+            sum.cents += Math.round(Number(row.total_value || 0) * 100);
+            sum.priced += Number(row.priced_copies || 0);
+            sum.unpriced += Number(row.unpriced_copies || 0);
+            byDay.set(day, sum);
+        }
+    }
+    return [...byDay.keys()].sort().map((day) => {
+        const sum = byDay.get(day);
+        return {
+            captured_on: day,
+            total_value: sum.cents / 100,
+            priced_copies: sum.priced,
+            unpriced_copies: sum.unpriced,
+        };
+    });
+};
+
 /**
  * Daily total value of the given holdings (`fab_collection_value_history`):
  * today's copies valued at each past day's price (TCGplayer Market, else Low;
  * CardMarket Trend, else Low). Rows are `{ captured_on, total_value,
  * priced_copies, unpriced_copies }`, oldest first.
  *
+ * Large Binders are sent a few hundred Printings at a time and the daily
+ * totals added up here. A day where one chunk has no priced card only counts
+ * the other chunks; `unpriced_copies` on such a day leaves that chunk out.
+ *
  * @param {'tcgplayer'|'cardmarket'} source
  * @param {Record<string, number>} copies printing id to copies held
  * @param {{ days?: number }} [opts]
  */
 export const collectionValueHistory = async (source, copies, { days = 90 } = {}) => {
-    const ids = Object.keys(copies || {}).filter((id) => Number(copies[id]) > 0);
-    const body = {
-        p_source: source,
-        p_card_ids: ids,
-        p_quantities: ids.map((id) => Math.round(Number(copies[id]))),
-        p_days: days,
+    const ids = Object.keys(copies || {}).filter((id) => Number(copies[id]) > 0).sort();
+    if (!ids.length) return [];
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += VALUE_HISTORY_CHUNK) {
+        chunks.push(ids.slice(i, i + VALUE_HISTORY_CHUNK));
+    }
+    const fetchChunk = async (chunkIds) => {
+        const body = {
+            p_source: source,
+            p_card_ids: chunkIds,
+            p_quantities: chunkIds.map((id) => Math.round(Number(copies[id]))),
+            p_days: days,
+        };
+        const response = await restFetch('rpc/fab_collection_value_history', {}, { method: 'POST', body });
+        return response.json();
     };
-    const response = await restFetch('rpc/fab_collection_value_history', {}, { method: 'POST', body });
-    return response.json();
+    const results = new Array(chunks.length);
+    let next = 0;
+    const worker = async () => {
+        while (next < chunks.length) {
+            const index = next;
+            next += 1;
+            results[index] = await fetchChunk(chunks[index]);
+        }
+    };
+    await Promise.all(
+        Array.from({ length: Math.min(VALUE_HISTORY_PARALLEL, chunks.length) }, worker),
+    );
+    return chunks.length === 1 ? results[0] : mergeValueHistoryRows(results);
 };
 
 /**
