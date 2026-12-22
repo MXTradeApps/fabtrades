@@ -60,7 +60,7 @@ describe('fabDb.collectionValueHistory', () => {
         const result = await collectionValueHistory('tcgplayer', copiesOf(1000));
 
         const sizes = global.fetch.mock.calls.map(([, init]) => JSON.parse(init.body).p_card_ids.length);
-        expect(sizes.sort((a, b) => a - b)).toEqual([200, 400, 400]);
+        expect(sizes.sort((a, b) => a - b)).toEqual([250, 250, 250, 250]);
         const sent = global.fetch.mock.calls.flatMap(([, init]) => JSON.parse(init.body).p_card_ids);
         expect(new Set(sent).size).toBe(1000);
         expect(result).toEqual([

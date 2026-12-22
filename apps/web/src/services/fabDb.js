@@ -225,7 +225,7 @@ export const trendingMovers = async (source, {
 // Printings per `fab_collection_value_history` request, and how many requests
 // run at once. One request for a whole large Binder ran past the database's
 // 3 second limit for signed-out-key requests, so the chart never loaded.
-const VALUE_HISTORY_CHUNK = 400;
+const VALUE_HISTORY_CHUNK = 250;
 const VALUE_HISTORY_PARALLEL = 3;
 
 /** Adds per-chunk value history rows together by day, oldest first. */
