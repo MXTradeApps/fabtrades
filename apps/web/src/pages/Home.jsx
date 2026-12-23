@@ -120,6 +120,7 @@ const Home = () => {
                     isLandscape={isLandscape}
                     clearURLTradeData={tradeState.clearURLTradeData}
                     clearTrade={tradeState.clearTrade}
+                    restoreTrade={tradeState.restoreTrade}
                     urlTradeData={tradeState.urlTradeData}
                     hasLoadedFromURL={tradeState.hasLoadedFromURL}
                 />

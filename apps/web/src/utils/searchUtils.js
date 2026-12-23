@@ -45,7 +45,8 @@ const normalizeForSearch = (str) => {
  */
 export const filterCardOptions = (options, searchTerm, limit = 10) => {
     if (!searchTerm || searchTerm.trim() === '') {
-        return options.slice(0, Math.min(limit, 20));
+        // Nothing typed means nothing asked for; the first catalog rows are noise.
+        return [];
     }
 
     const lowerTerm = searchTerm.toLowerCase();
@@ -316,12 +317,26 @@ export const formatCardType = (subTypeName) => {
     // Return clean labels for different types
     if (type.includes('rainbow foil')) return 'Rainbow Foil';
     if (type.includes('cold foil')) return 'Cold Foil';
+    if (type.includes('gold foil')) return 'Gold Foil';
     if (type.includes('foil')) return 'Foil';
     if (type.includes('promo')) return 'Promo';
     if (type.includes('normal')) return null; // Don't show badge for normal cards
     
     // Return the original if it's something else
     return subTypeName;
+};
+
+/**
+ * Print run of a printing, read from its finish ("1st Edition Rainbow Foil").
+ * Only the early sets were printed in two runs; everything else returns null.
+ * @param {string} subTypeName
+ * @returns {{ key: 'first' | 'unlimited', label: string } | null}
+ */
+export const formatEdition = (subTypeName) => {
+    const type = (subTypeName || '').toLowerCase();
+    if (type.includes('1st edition')) return { key: 'first', label: '1st Ed' };
+    if (type.includes('unlimited edition')) return { key: 'unlimited', label: 'Unlimited' };
+    return null;
 };
 
 /**

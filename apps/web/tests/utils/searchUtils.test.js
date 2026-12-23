@@ -4,6 +4,7 @@ import {
   getCardGradient,
   formatPrice,
   formatCardType,
+  formatEdition,
   debounce,
 } from '../../src/utils/searchUtils.js';
 
@@ -17,9 +18,9 @@ describe('filterCardOptions', () => {
     opt('Command and Conquer'),
   ];
 
-  test('returns a capped slice when the search term is empty', () => {
-    expect(filterCardOptions(options, '')).toHaveLength(options.length);
-    expect(filterCardOptions(options, '   ')).toHaveLength(options.length);
+  test('returns nothing when the search term is empty', () => {
+    expect(filterCardOptions(options, '')).toEqual([]);
+    expect(filterCardOptions(options, '   ')).toEqual([]);
   });
 
   test('returns only options matching the search term', () => {
@@ -152,5 +153,24 @@ describe('debounce', () => {
     debounced('b');
     await wait(60);
     expect(fn).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('formatEdition', () => {
+  test('reads the print run out of the finish', () => {
+    expect(formatEdition('1st Edition Rainbow Foil')).toEqual({ key: 'first', label: '1st Ed' });
+    expect(formatEdition('Unlimited Edition Normal')).toEqual({ key: 'unlimited', label: 'Unlimited' });
+  });
+
+  test('returns null for printings without a run', () => {
+    expect(formatEdition('Rainbow Foil')).toBeNull();
+    expect(formatEdition('')).toBeNull();
+    expect(formatEdition(undefined)).toBeNull();
+  });
+});
+
+describe('formatCardType with gold foil', () => {
+  test('keeps gold foil apart from plain foil', () => {
+    expect(formatCardType('1st Edition Gold Foil')).toBe('Gold Foil');
   });
 });

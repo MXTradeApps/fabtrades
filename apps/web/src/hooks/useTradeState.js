@@ -95,7 +95,7 @@ export function useTradeState(cardGroups, cardIdLookup = {}) {
                 quantity: Math.min(6, (current.quantity || 1) + 1),
             };
             setList(updated);
-            inputSetter("");
+            if (!selectedCard) inputSetter("");
             trackEvent('add_to_trade', { side });
             return;
         }
@@ -129,7 +129,7 @@ export function useTradeState(cardGroups, cardIdLookup = {}) {
                     imageUrlFallback: selectedCard?.imageUrlFallback || edition.imageUrlFallback || ''
                 }
             ]);
-            inputSetter("");
+            if (!selectedCard) inputSetter("");
             trackEvent('add_to_trade', { side });
         }
     };
@@ -228,6 +228,12 @@ export function useTradeState(cardGroups, cardIdLookup = {}) {
         setHaveInput('');
         setWantInput('');
         clearTradeFromURL();
+    };
+
+    // Puts back a trade that was just cleared (the Clear button's undo).
+    const restoreTrade = (have, want) => {
+        setHaveList(have || []);
+        setWantList(want || []);
     };
 
     const clearURLTradeData = () => {
@@ -337,6 +343,7 @@ export function useTradeState(cardGroups, cardIdLookup = {}) {
         // URL trade-loading functionality
         clearURLTradeData,
         clearTrade,
+        restoreTrade,
         urlTradeData,
         hasLoadedFromURL,
         // Trade history functionality

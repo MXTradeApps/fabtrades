@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
     Box,
     Paper,
@@ -29,6 +29,14 @@ const CardPanel = ({
     const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
     const [searchDialogOpen, setSearchDialogOpen] = useState(false);
     const cardCount = (cards || []).reduce((sum, card) => sum + (card.quantity || 1), 0);
+    // Lets each search result show how many of that printing this side holds.
+    const addedCounts = useMemo(() => {
+        const counts = {};
+        for (const card of cards || []) {
+            if (card.uniqueId) counts[card.uniqueId] = (counts[card.uniqueId] || 0) + (card.quantity || 1);
+        }
+        return counts;
+    }, [cards]);
     const toneColor = tone === 'want' ? 'success.main' : tone === 'have' ? 'primary.main' : null;
 
     return (
@@ -141,6 +149,7 @@ const CardPanel = ({
                             placement="bottom"
                             keepOpenOnSelect
                             keepInputOnSelect
+                            addedCounts={addedCounts}
                         />
                     )}
                 </Box>
@@ -167,6 +176,7 @@ const CardPanel = ({
                 }}
                 keepOpenOnSelect
                 keepInputOnSelect
+                addedCounts={addedCounts}
             />
         </Paper>
     );

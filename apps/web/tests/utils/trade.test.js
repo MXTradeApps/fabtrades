@@ -2,6 +2,7 @@ import {
   calculateTotal,
   calculateLowTotal,
   calculateDiff,
+  summarizeUnpriced,
 } from '../../src/utils/trade.js';
 
 describe('calculateTotal', () => {
@@ -57,5 +58,20 @@ describe('calculateDiff', () => {
 
   test('returns 0 when totals are equal', () => {
     expect(calculateDiff(75.25, 75.25)).toBe(0);
+  });
+});
+
+describe('summarizeUnpriced', () => {
+  test('counts cards with no market price and totals their Low', () => {
+    const have = [
+      { price: 10, lowPrice: 9, quantity: 2 },
+      { price: 0, lowPrice: 5999.98, quantity: 1 },
+    ];
+    const want = [{ price: null, lowPrice: null, quantity: 3 }];
+    expect(summarizeUnpriced(have, want)).toEqual({ count: 4, lowTotal: 5999.98 });
+  });
+
+  test('is empty when every card is priced', () => {
+    expect(summarizeUnpriced([{ price: 1, quantity: 1 }], [])).toEqual({ count: 0, lowTotal: 0 });
   });
 });
