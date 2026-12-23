@@ -14,6 +14,7 @@ import StyleIcon from '@mui/icons-material/Style';
 import Tooltip from '@mui/material/Tooltip';
 import { formatCurrency } from "../../utils/helpers.js";
 import FoilTag from "./FoilTag.jsx";
+import EditionTag from "./EditionTag.jsx";
 import { usePriceType } from "../../contexts/PriceContext.jsx";
 import { useThemeMode } from "../../contexts/ThemeContext.jsx";
 import { CardThumbnail } from "./CardImagePreview.jsx";
@@ -219,6 +220,7 @@ const CardList = ({
                                     </Typography>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.4, minWidth: 0 }}>
                                         {quantitySelect(card, index, { compact: true })}
+                                        <EditionTag subTypeName={card.subTypeName} />
                                         <FoilTag subTypeName={card.subTypeName} />
                                     </Box>
                                 </Box>
@@ -409,7 +411,10 @@ const CardList = ({
                                         {quantitySelect(card, index, { compact: true })}
                                         {removeButton(card, index)}
                                     </Box>
-                                    <FoilTag subTypeName={card.subTypeName} sx={{ alignSelf: 'flex-start' }} />
+                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                        <EditionTag subTypeName={card.subTypeName} />
+                                        <FoilTag subTypeName={card.subTypeName} />
+                                    </Box>
                                 </Box>
                             </Box>
                         );

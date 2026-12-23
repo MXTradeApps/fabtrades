@@ -19,7 +19,9 @@ import {
     Clear as ClearIcon,
     CheckCircle as CheckCircleIcon,
     IosShare as IosShareIcon,
+    DeleteSweepOutlined as ClearTradeIcon,
 } from '@mui/icons-material';
+import { summarizeUnpriced } from "../../utils/trade.js";
 import ShareTradeDialog from "./ShareTradeDialog.jsx";
 import { encodeTradeToURL } from "../../utils/urlEncoding.js";
 import { confirmTrade } from "../../services/confirmTrade.js";
@@ -105,6 +107,7 @@ const TradeSummary = ({
     isLandscape = false,
     clearURLTradeData,
     clearTrade,
+    restoreTrade,
     urlTradeData,
     hasLoadedFromURL,
 }) => {
@@ -141,6 +144,24 @@ const TradeSummary = ({
         (mode) => encodeTradeToURL(haveList, mode === 'wts' ? [] : wantList),
         [haveList, wantList],
     );
+
+    // Clearing is instant, so the snackbar carries the way back.
+    const handleClearTrade = () => {
+        const cleared = { have: haveList, want: wantList };
+        clearTrade?.();
+        clearURLTradeData?.();
+        setSnackbar({
+            open: true,
+            message: 'Trade cleared',
+            severity: 'info',
+            undo: typeof restoreTrade === 'function'
+                ? () => restoreTrade(cleared.have, cleared.want)
+                : null,
+        });
+    };
+
+    // Cards with no market price add $0 to the totals, so the verdict has to say so.
+    const unpriced = useMemo(() => summarizeUnpriced(haveList, wantList), [haveList, wantList]);
 
     const handleClearTradeData = () => {
         clearURLTradeData();
@@ -246,6 +267,49 @@ const TradeSummary = ({
         </Box>
     );
 
+    const unpricedWarning = unpriced.count > 0 && (
+        <Box
+            role="status"
+            sx={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 0.75,
+                px: 1.25,
+                py: 0.875,
+                borderRadius: '10px',
+                border: 1,
+                borderColor: 'warning.main',
+                width: isLandscape ? 'auto' : '100%',
+                boxSizing: 'border-box',
+            }}
+            data-testid="unpriced-warning"
+        >
+            <WarningIcon sx={{ fontSize: '1rem', color: 'warning.main', mt: '1px', flexShrink: 0 }} />
+            <Typography sx={{ fontSize: '0.75rem', lineHeight: 1.4, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+                <Box component="span" sx={{ fontWeight: 700 }}>
+                    {unpriced.count === 1 ? '1 card has' : `${unpriced.count} cards have`} no market price
+                </Box>
+                {' '}and {unpriced.count === 1 ? 'is' : 'are'} not counted in this difference.
+                {unpriced.lowTotal > 0 && ` Lowest listing: ${money(unpriced.lowTotal)}.`}
+            </Typography>
+        </Box>
+    );
+
+    const clearTradeButton = hasCards && (
+        <Button
+            variant="text"
+            color="inherit"
+            size="small"
+            startIcon={<ClearTradeIcon sx={{ fontSize: '1rem !important' }} />}
+            onClick={handleClearTrade}
+            fullWidth={isLandscape}
+            sx={{ color: 'text.secondary' }}
+            data-testid="clear-trade-button"
+        >
+            Clear trade
+        </Button>
+    );
+
     const confirmButton = user && (
         <Tooltip title="Record the trade and update your Binder">
             <span style={{ display: 'block' }}>
@@ -343,10 +407,12 @@ const TradeSummary = ({
                     <SideTotal label="You get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone="success.main" align="right" />
                 </Box>
 
+                {unpricedWarning}
                 {ageWarning}
 
                 {confirmButton}
                 {shareTradeButton}
+                {clearTradeButton}
             </Box>
         ) : (
             <Box
@@ -393,10 +459,12 @@ const TradeSummary = ({
                     <SideTotal label="Get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone="success.main" align="right" compact />
                 </Box>
                 <BalanceBar give={haveTotal} get={wantTotal} height={4} />
+                {unpricedWarning}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
                     {ageWarning}
                     {confirmButton}
                     {shareTradeButton}
+                    {clearTradeButton}
                     {clearUrlButton}
                 </Box>
             </Box>
@@ -489,7 +557,7 @@ const TradeSummary = ({
 
         <Snackbar
             open={snackbar.open}
-            autoHideDuration={3000}
+            autoHideDuration={snackbar.undo ? 7000 : 3000}
             onClose={() => setSnackbar(s => ({ ...s, open: false }))}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         >
@@ -497,6 +565,18 @@ const TradeSummary = ({
                 onClose={() => setSnackbar(s => ({ ...s, open: false }))}
                 severity={snackbar.severity}
                 variant="filled"
+                action={snackbar.undo ? (
+                    <Button
+                        color="inherit"
+                        size="small"
+                        onClick={() => {
+                            snackbar.undo();
+                            setSnackbar(s => ({ ...s, open: false }));
+                        }}
+                    >
+                        Undo
+                    </Button>
+                ) : undefined}
                 sx={{ width: '100%' }}
             >
                 {snackbar.message}

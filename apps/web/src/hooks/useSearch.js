@@ -77,15 +77,20 @@ export const useSearch = ({
   // Handle item selection
   const handleSelect = useCallback((item) => {
     onSelect?.(item);
-    setHighlightedIndex(-1);
     // Clear input through the callback unless we want to keep it
     if (!keepInputOnSelect) {
+      setHighlightedIndex(-1);
       onInputChange?.(null, '');
     }
     if (keepOpenOnSelect) {
       setIsOpen(true);
       // Keep focus in the input for rapid adding
       inputRef.current?.focus();
+      // The results stay put so another printing is one click away; with a
+      // keyboard, selecting the query lets the next card name replace it.
+      if (keepInputOnSelect && window.matchMedia?.('(pointer: fine)').matches) {
+        inputRef.current?.select?.();
+      }
     } else {
       setIsOpen(false);
     }
@@ -113,8 +118,8 @@ export const useSearch = ({
         event.preventDefault();
         if (highlightedIndex >= 0 && filteredItems[highlightedIndex]) {
           handleSelect(filteredItems[highlightedIndex]);
-        } else if (filteredItems.length === 1) {
-          // If only one result, select it
+        } else if (filteredItems.length > 0) {
+          // Nothing highlighted: Enter takes the best match
           handleSelect(filteredItems[0]);
         }
         break;

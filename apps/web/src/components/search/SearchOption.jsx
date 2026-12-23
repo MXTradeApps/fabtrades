@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import { highlightMatch, formatCardType } from '../../utils/searchUtils';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import FoilTag from '../ui/FoilTag.jsx';
+import EditionTag from '../ui/EditionTag.jsx';
 import { usePriceType } from '../../contexts/PriceContext.jsx';
 import { useCardDetail } from '../../contexts/CardDetailContext.jsx';
 import { CardThumbnail } from '../ui/CardImagePreview.jsx';
@@ -15,13 +17,18 @@ const SearchOption = ({
     option, 
     isHighlighted = false,
     searchTerm = '',
+    addedQuantity = 0,
     onClick,
     onMouseEnter
 }) => {
     const { priceSource } = usePriceType();
     const { openDetail } = useCardDetail();
     const [isHovered, setIsHovered] = useState(false);
-    const textSegments = highlightMatch(option.label, searchTerm);
+    // The set code moves to the second line, where it never gets cut off by a
+    // long name, so the first line is the card name alone.
+    const setCode = option.card?.extNumber || '';
+    const cardName = (setCode && option.card?.cardName) || option.label;
+    const textSegments = highlightMatch(cardName, searchTerm);
     
     // Get the card type badge
     const cardType = formatCardType(option.subTypeName);
@@ -59,6 +66,9 @@ const SearchOption = ({
     const secondaryLow = priceSource === 'cardmarket'
         ? option.card?.cardmarketLow
         : lowPrice;
+
+    // An unpriced printing must not read as "$0": it is unknown, not free.
+    const hasPrice = Number(primaryPrice) > 0;
 
     const handleMouseEnter = () => {
         setIsHovered(true);
@@ -146,31 +156,60 @@ const SearchOption = ({
                             </span>
                         ))}
                     </Typography>
-                    
-                    {/* Card Type Badge - inline, smaller */}
-                    {cardType && (
-                        <FoilTag subTypeName={option.subTypeName} label={cardType} sx={{ height: 16, fontSize: '0.6rem', px: 0.6 }} />
-                    )}
                 </Box>
                 
-                {/* Set name - smaller, subtle text */}
-                {setName && (
-                    <Typography
-                        component="span"
-                        sx={{
-                            fontSize: '0.72rem',
-                            fontWeight: 400,
-                            color: 'text.secondary',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            lineHeight: 1.2
-                        }}
-                    >
-                        {setName}
-                    </Typography>
-                )}
+                {/* What tells printings apart: print run and foiling as tags that
+                    never shrink, then set code and set name, which truncate first. */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0, mt: '2px' }}>
+                    <EditionTag subTypeName={option.subTypeName} sx={{ height: 15, fontSize: '0.625rem', px: 0.5, borderRadius: '5px' }} />
+                    {cardType && (
+                        <FoilTag subTypeName={option.subTypeName} label={cardType} sx={{ height: 15, fontSize: '0.625rem', px: 0.5, borderRadius: '5px' }} />
+                    )}
+                    {(setCode || setName) && (
+                        <Typography
+                            component="span"
+                            sx={{
+                                fontSize: '0.72rem',
+                                fontWeight: 400,
+                                color: 'text.secondary',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                lineHeight: '15px',
+                                minWidth: 0,
+                            }}
+                        >
+                            {[setCode, setName].filter(Boolean).join(' · ')}
+                        </Typography>
+                    )}
+                </Box>
             </Box>
+
+            {addedQuantity > 0 && (
+                <Box
+                    component="span"
+                    aria-label={`${addedQuantity} in this trade`}
+                    sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '2px',
+                        flexShrink: 0,
+                        height: 20,
+                        pl: 0.5,
+                        pr: 0.75,
+                        borderRadius: 999,
+                        bgcolor: 'success.main',
+                        color: 'success.contrastText',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        fontVariantNumeric: 'tabular-nums',
+                        lineHeight: 1,
+                    }}
+                >
+                    <CheckRoundedIcon sx={{ fontSize: '0.8rem' }} />
+                    {addedQuantity}
+                </Box>
+            )}
             
             {/* Price is the remaining add control (row click also adds). */}
             <Box
@@ -198,15 +237,15 @@ const SearchOption = ({
                 <Typography
                     component="span"
                     sx={{
-                        fontSize: '0.84375rem',
-                        fontWeight: 700,
-                        color: 'text.primary',
+                        fontSize: hasPrice ? '0.84375rem' : '0.75rem',
+                        fontWeight: hasPrice ? 700 : 600,
+                        color: hasPrice ? 'text.primary' : 'text.secondary',
                         fontVariantNumeric: 'tabular-nums',
                         whiteSpace: 'nowrap',
                         lineHeight: 1.2
                     }}
                 >
-                    {formatPrice(primaryPrice)}
+                    {hasPrice ? formatPrice(primaryPrice) : 'No price'}
                 </Typography>
                 {secondaryLow != null && Number(secondaryLow) > 0 && (
                     <Typography

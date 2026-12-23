@@ -25,6 +25,8 @@ const SearchInput = ({
   keepInputOnSelect = false,
   /** 'small' for denser chrome (binder toolbar); default matches trade calculator. */
   size = 'medium',
+  /** Quantity already in the list this search adds to, keyed by printing id. */
+  addedCounts,
 }) => {
   const [justAdded, setJustAdded] = useState(false);
   const dense = size === 'small';
@@ -140,8 +142,9 @@ const SearchInput = ({
       
       <SearchDropdown
         key={`search-${value}-${filteredItems.length}`}
-        isOpen={isOpen}
+        isOpen={isOpen && value.trim() !== ''}
         items={filteredItems}
+        addedCounts={addedCounts}
         highlightedIndex={highlightedIndex}
         searchTerm={value}
         onSelect={handleSelect}
