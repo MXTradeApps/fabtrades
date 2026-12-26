@@ -83,7 +83,9 @@ const SearchOption = ({
     const printing = resolvePrinting(option.card || option);
     const openPrinting = (event) => {
         event.stopPropagation();
-        if (printing) openDetail(printing, { side });
+        if (!printing) return;
+        if (side) openDetail(printing, { side });
+        else openDetail(printing);
     };
 
     return (

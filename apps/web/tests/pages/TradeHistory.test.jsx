@@ -110,7 +110,7 @@ describe('TradeHistory — signed out', () => {
 
     it('asks the visitor to sign in and loads nothing', () => {
         renderPage();
-        expect(screen.getByText('Sign In Required')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Keep a record of your trades' })).toBeInTheDocument();
         expect(getUserTrades).not.toHaveBeenCalled();
     });
 

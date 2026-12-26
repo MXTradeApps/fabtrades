@@ -236,7 +236,7 @@ describe('BinderGrid', () => {
     test('does not render a local grid when signed out', async () => {
         mockUser = null;
         renderCollection(false);
-        expect(await screen.findByText('Sign In Required')).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Know what your binder is worth' })).toBeInTheDocument();
         expect(screen.queryByTestId('binder-grid')).not.toBeInTheDocument();
     });
 

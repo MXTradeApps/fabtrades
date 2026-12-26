@@ -142,7 +142,7 @@ const ExampleRows = ({ rows, footer }) => (
  * Signed-out state for an account page: says what the feature does and shows
  * an example of it, with sign-in as the one primary action.
  */
-const SignInPreview = ({ feature, onSignIn, onBack, backLabel = 'Back to the trade' }) => {
+const SignInPreview = ({ feature, onSignIn, onBack, backLabel = 'Back to Trading' }) => {
     const { icon: Icon, title, body, points, rows, footer } = FEATURES[feature] || FEATURES.binder;
     return (
         <Panel sx={{ mt: { xs: 2, md: 6 }, p: { xs: 2.5, sm: 4 } }}>

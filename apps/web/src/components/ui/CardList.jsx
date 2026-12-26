@@ -52,7 +52,9 @@ const CardList = ({
 
     const handleOpenDetail = (card) => {
         const printing = resolvePrinting(card, cardIdLookup);
-        if (printing) openDetail(printing, { side });
+        if (!printing) return;
+        if (side) openDetail(printing, { side });
+        else openDetail(printing);
     };
 
     const handleQuantityChange = (cardIndex, newQuantity) => {
