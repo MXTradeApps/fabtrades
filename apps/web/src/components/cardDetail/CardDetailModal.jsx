@@ -18,7 +18,7 @@ import {
     CollectionsBookmarkOutlined,
     NotificationsNoneRounded,
 } from '@mui/icons-material';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useCardDetail } from '../../contexts/CardDetailContext.jsx';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useCardData } from '../../hooks/useCardData.jsx';
@@ -34,6 +34,8 @@ import { upsertEntry, getBinderEntries } from '../../services/binder.js';
 import { targetOwnedBinderId } from '../../utils/openBinder.js';
 import { formatCardType } from '../../utils/searchUtils.js';
 
+const TRADE_SIDE_TITLES = { have: 'Cards I Have', want: 'Cards I Want' };
+
 function versionLabel(card) {
     const finish = formatCardType(card.subTypeName) || card.subTypeName || 'Normal';
     const set = card._setName || card.extNumber || '';
@@ -47,9 +49,10 @@ export function CardDetailModal({
     open,
     printing,
     onClose,
-    addWantCard = null,
+    side = null,
+    addToTrade = null,
 }) {
-    const { pathname } = useLocation();
+    const navigate = useNavigate();
     const { user } = useAuth();
     const { cards, pricesUpdatedAt } = useCardData();
     const { isDark } = useThemeMode();
@@ -60,7 +63,7 @@ export function CardDetailModal({
     const [signInOpen, setSignInOpen] = useState(false);
     const [alertAppOpen, setAlertAppOpen] = useState(false);
     const [ownQty, setOwnQty] = useState(null);
-    const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
+    const [toast, setToast] = useState({ open: false, message: '', severity: 'success', viewTrade: false });
     const [wantBusy, setWantBusy] = useState(false);
 
     useEffect(() => {
@@ -90,7 +93,11 @@ export function CardDetailModal({
         };
     }, [open, user, shown?._uniqueId]);
 
-    const showAddToTrade = pathname === '/' && typeof addWantCard === 'function';
+    const { pathname } = useLocation();
+    const showAddToTrade = typeof addToTrade === 'function';
+    // A card opened from one side of the trade goes back to that side by default.
+    const primarySide = side === 'have' ? 'have' : 'want';
+    const tradeSides = primarySide === 'have' ? ['have', 'want'] : ['want', 'have'];
     const hasArt = Boolean(shown?.imageUrl || shown?.imageUrlFallback);
     const finishLabel = formatCardType(shown?.subTypeName) || shown?.subTypeName || 'Normal';
     const identityLine = [shown?._setName, shown?.extNumber, finishLabel]
@@ -101,13 +108,22 @@ export function CardDetailModal({
         setToast({ open: true, message, severity: 'success' });
     };
 
-    const handleAddToTrade = () => {
+    const handleAddToTrade = (tradeSide) => {
         if (!showAddToTrade || !shown) return;
-        addWantCard({
-            label: shown.displayName || shown.name,
-            card: shown,
+        if (!addToTrade(tradeSide, shown)) return;
+        setToast({
+            open: true,
+            message: `Added ${shown.name} to ${TRADE_SIDE_TITLES[tradeSide]}`,
+            severity: 'success',
+            // Away from the calculator the trade is out of sight, so offer the way back.
+            viewTrade: pathname !== '/',
         });
-        showSuccess(`Added ${shown.name} to Want`);
+    };
+
+    const handleViewTrade = () => {
+        setToast((t) => ({ ...t, open: false }));
+        onClose?.();
+        navigate('/');
     };
 
     const handleWantList = async () => {
@@ -359,16 +375,18 @@ export function CardDetailModal({
                         </Box>
 
                             <Box sx={{ gridArea: 'actions', display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, alignSelf: { xs: 'center', sm: 'start' } }}>
-                                {showAddToTrade && (
+                                {showAddToTrade && tradeSides.map((tradeSide, i) => (
                                     <Button
-                                        variant="contained"
+                                        key={tradeSide}
+                                        variant={i === 0 ? 'contained' : 'outlined'}
+                                        color={i === 0 ? 'primary' : 'inherit'}
                                         startIcon={<SwapHorizRounded />}
-                                        onClick={handleAddToTrade}
+                                        onClick={() => handleAddToTrade(tradeSide)}
                                         fullWidth
                                     >
-                                        Add to trade
+                                        {tradeSide === 'have' ? 'Add to Have' : 'Add to Want'}
                                     </Button>
-                                )}
+                                ))}
                                 <Button
                                     variant={showAddToTrade ? 'outlined' : 'contained'}
                                     color={showAddToTrade ? 'inherit' : 'primary'}
@@ -429,6 +447,11 @@ export function CardDetailModal({
                     onClose={() => setToast((t) => ({ ...t, open: false }))}
                     severity={toast.severity}
                     variant="filled"
+                    action={toast.viewTrade ? (
+                        <Button color="inherit" size="small" onClick={handleViewTrade}>
+                            View trade
+                        </Button>
+                    ) : undefined}
                     sx={{ width: '100%' }}
                 >
                     {toast.message}
@@ -440,13 +463,14 @@ export function CardDetailModal({
 
 /** Renders the single app-shell modal from CardDetailContext. */
 export function CardDetailHost() {
-    const { open, printing, closeDetail, addWantCard } = useCardDetail();
+    const { open, printing, side, closeDetail, addToTrade } = useCardDetail();
     return (
         <CardDetailModal
             open={open}
             printing={printing}
             onClose={closeDetail}
-            addWantCard={addWantCard}
+            side={side}
+            addToTrade={addToTrade}
         />
     );
 }

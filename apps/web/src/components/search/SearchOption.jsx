@@ -18,6 +18,7 @@ const SearchOption = ({
     isHighlighted = false,
     searchTerm = '',
     addedQuantity = 0,
+    side,
     onClick,
     onMouseEnter
 }) => {
@@ -82,7 +83,7 @@ const SearchOption = ({
     const printing = resolvePrinting(option.card || option);
     const openPrinting = (event) => {
         event.stopPropagation();
-        if (printing) openDetail(printing);
+        if (printing) openDetail(printing, { side });
     };
 
     return (

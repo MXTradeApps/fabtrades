@@ -21,7 +21,8 @@ const SearchDialog = ({
     onSelect,
     keepOpenOnSelect = false,
     keepInputOnSelect = false,
-    addedCounts
+    addedCounts,
+    side
 }) => {
     const [searchValue, setSearchValue] = useState('');
 
@@ -88,6 +89,7 @@ const SearchDialog = ({
           keepOpenOnSelect={keepOpenOnSelect}
           keepInputOnSelect={keepInputOnSelect}
                     addedCounts={addedCounts}
+                    side={side}
                 />
                 
                 <Box sx={{ mt: 3, px: 0.5 }}>

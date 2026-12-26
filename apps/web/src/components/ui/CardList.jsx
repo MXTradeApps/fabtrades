@@ -29,6 +29,7 @@ const CardList = ({
     disabled = false,
     viewMode = 'list',
     isLandscape = false,
+    side,
 }) => {
     const { openDetail } = useCardDetail();
     const { cardIdLookup } = useCardData();
@@ -51,7 +52,7 @@ const CardList = ({
 
     const handleOpenDetail = (card) => {
         const printing = resolvePrinting(card, cardIdLookup);
-        if (printing) openDetail(printing);
+        if (printing) openDetail(printing, { side });
     };
 
     const handleQuantityChange = (cardIndex, newQuantity) => {

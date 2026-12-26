@@ -40,13 +40,13 @@ const Home = () => {
     }));
 
     const tradeState = useTradeState(cardGroups, cardIdLookup);
-    const { registerAddWant } = useCardDetail();
-    const addWantRef = useRef(tradeState.addWantCard);
-    addWantRef.current = tradeState.addWantCard;
+    const { registerTradeAdd } = useCardDetail();
+    const tradeAddRef = useRef(null);
+    tradeAddRef.current = { have: tradeState.addHaveCard, want: tradeState.addWantCard };
 
     useEffect(() => {
-        return registerAddWant((payload) => addWantRef.current(payload));
-    }, [registerAddWant]);
+        return registerTradeAdd((side, payload) => tradeAddRef.current[side]?.(payload));
+    }, [registerTradeAdd]);
 
     // Load trade from navigation state (when coming from history page)
     useEffect(() => {

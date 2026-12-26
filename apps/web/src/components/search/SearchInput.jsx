@@ -27,6 +27,7 @@ const SearchInput = ({
   size = 'medium',
   /** Quantity already in the list this search adds to, keyed by printing id. */
   addedCounts,
+  side,
 }) => {
   const [justAdded, setJustAdded] = useState(false);
   const dense = size === 'small';
@@ -145,6 +146,7 @@ const SearchInput = ({
         isOpen={isOpen && value.trim() !== ''}
         items={filteredItems}
         addedCounts={addedCounts}
+        side={side}
         highlightedIndex={highlightedIndex}
         searchTerm={value}
         onSelect={handleSelect}

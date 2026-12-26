@@ -150,6 +150,7 @@ const CardPanel = ({
                             keepOpenOnSelect
                             keepInputOnSelect
                             addedCounts={addedCounts}
+                            side={tone}
                         />
                     )}
                 </Box>
@@ -163,6 +164,7 @@ const CardPanel = ({
                     disabled={disabled}
                     viewMode={viewMode}
                     isLandscape={isLandscape}
+                    side={tone}
                 />
             </Box>
 
@@ -177,6 +179,7 @@ const CardPanel = ({
                 keepOpenOnSelect
                 keepInputOnSelect
                 addedCounts={addedCounts}
+                side={tone}
             />
         </Paper>
     );

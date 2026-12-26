@@ -17,7 +17,8 @@ const SearchDropdown = ({
     dropdownRef,
     placement = 'bottom',
     keepOpenOnSelect = false,
-    addedCounts
+    addedCounts,
+    side
 }) => {
     const highlightedRef = useRef(null);
 
@@ -74,6 +75,7 @@ const SearchDropdown = ({
                             isHighlighted={index === highlightedIndex}
                             searchTerm={searchTerm}
                             addedQuantity={addedCounts?.[item.card?._uniqueId] || 0}
+                            side={side}
                             onClick={() => onSelect(item)}
                             onMouseEnter={() => onHighlight(index)}
                         />

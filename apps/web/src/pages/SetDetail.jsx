@@ -12,6 +12,7 @@ import {
     InputAdornment,
     ToggleButtonGroup,
     ToggleButton,
+    Snackbar,
     useMediaQuery,
     useTheme
 } from '@mui/material';
@@ -21,13 +22,14 @@ import {
     CalendarToday as CalendarIcon,
     Style as StyleIcon
 } from '@mui/icons-material';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/elements/Header.jsx';
 import { Page, Panel } from '../components/layout/Page.jsx';
 import { SearchClearAdornment } from '../components/search/index.js';
 import { CardThumbnail } from '../components/ui/CardImagePreview.jsx';
 import TcgplayerBuyLink from '../components/ui/TcgplayerBuyLink.jsx';
 import FoilTag from '../components/ui/FoilTag.jsx';
+import AddToTradeControl from '../components/ui/AddToTradeControl.jsx';
 import { useSets } from '../hooks/useSets.js';
 import { useCardData } from '../hooks/useCardData.jsx';
 import { useCardDetail } from '../contexts/CardDetailContext.jsx';
@@ -130,13 +132,15 @@ const PRICE_COLUMNS = [
     { key: 'highPrice', label: 'High' },
 ];
 
-// Rank · art · name/meta · buy link · Market · Low · High. Phones fold Low and
-// High under Market so the row keeps one line of name.
+// Rank · art · name/meta · buy link · Market · Low · High · add to trade.
+// Phones fold Low and High under Market so the row keeps one line of name.
+const TRADE_SIDE_TITLES = { have: 'Cards I Have', want: 'Cards I Want' };
+
 const ROW_GRID = {
     display: 'grid',
     gridTemplateColumns: {
-        xs: '22px auto minmax(0, 1fr) auto',
-        sm: '28px auto minmax(0, 1fr) auto 84px 72px 72px',
+        xs: '22px auto minmax(0, 1fr) auto 36px',
+        sm: '28px auto minmax(0, 1fr) auto 84px 72px 72px 132px',
     },
     alignItems: 'center',
     columnGap: { xs: 1.25, sm: 1.75 },
@@ -146,7 +150,9 @@ const SetDetail = () => {
     const { groupId } = useParams();
     const { getSetById, loading, error } = useSets();
     const { pricesUpdatedAt: lastUpdatedTimestamp } = useCardData();
-    const { openDetail } = useCardDetail();
+    const { openDetail, addToTrade } = useCardDetail();
+    const navigate = useNavigate();
+    const [tradeToast, setTradeToast] = useState('');
     const theme = useTheme();
     const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -213,6 +219,11 @@ const SetDetail = () => {
 
     const openCard = (card) => {
         if (card?._uniqueId) openDetail(card);
+    };
+
+    const addCardToTrade = (card, side) => {
+        if (!addToTrade(side, card)) return;
+        setTradeToast(`Added ${card.name} to ${TRADE_SIDE_TITLES[side]}`);
     };
 
     const showLogo = Boolean(set?.logoUrl) && !logoFailed;
@@ -394,6 +405,7 @@ const SetDetail = () => {
                                 {PRICE_COLUMNS.map((col) => (
                                     <Box key={col.key} sx={{ textAlign: 'right' }}>{col.label}</Box>
                                 ))}
+                                <Box sx={{ textAlign: 'right' }}>Add to trade</Box>
                             </Box>
                             <List disablePadding>
                                 {visibleCards.length === 0 && (
@@ -540,6 +552,14 @@ const SetDetail = () => {
                                                     </Typography>
                                                 ))
                                             )}
+
+                                            {card._uniqueId ? (
+                                                <AddToTradeControl
+                                                    cardName={card.name}
+                                                    compact={isSmall}
+                                                    onAdd={(side) => addCardToTrade(card, side)}
+                                                />
+                                            ) : <Box />}
                                         </ListItem>
                                     );
                                 })}
@@ -548,6 +568,22 @@ const SetDetail = () => {
                     </>
                 )}
             </Page>
+
+            <Snackbar
+                open={Boolean(tradeToast)}
+                autoHideDuration={3500}
+                onClose={(_, reason) => {
+                    if (reason !== 'clickaway') setTradeToast('');
+                }}
+                message={tradeToast}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                sx={{ bottom: { xs: 'calc(var(--shell-bottom) + 12px)', md: 24 } }}
+                action={(
+                    <Button color="inherit" size="small" onClick={() => navigate('/')}>
+                        View trade
+                    </Button>
+                )}
+            />
         </>
     );
 };
