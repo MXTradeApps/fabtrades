@@ -28,3 +28,29 @@ export const summarizeUnpriced = (...lists) => {
     }
     return { count, lowTotal };
 };
+
+// Whole amounts stay short ($12); anything with cents always shows both digits.
+export const formatMoney = (value) => {
+    const amount = Math.round(Number(value || 0) * 100) / 100;
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2,
+    }).format(amount);
+};
+
+/**
+ * Who comes out ahead, in words. `diff` is what you give minus what you get at
+ * market, so a positive diff means the other trader receives more value.
+ * `side` is 'empty' | 'even' | 'you' | 'them'; a gap under a cent is even.
+ */
+export const tradeVerdict = (diff, { hasCards = true } = {}) => {
+    if (!hasCards) return { side: 'empty', text: 'Add cards to see who’s ahead' };
+    const gap = Number(diff) || 0;
+    if (Math.abs(gap) < 0.01) return { side: 'even', text: 'Even trade' };
+    const amount = formatMoney(Math.abs(gap));
+    return gap > 0
+        ? { side: 'them', text: `They’re ahead by ${amount}` }
+        : { side: 'you', text: `You’re ahead by ${amount}` };
+};
