@@ -41,7 +41,7 @@ const NAV_SECTIONS = [
     {
         label: 'Collection',
         items: [
-            { label: 'My Binders', short: 'Binders', to: '/binder', icon: CollectionsBookmarkOutlined, match: (path) => path.startsWith('/binder') },
+            { label: 'My Binders', short: 'Binder', to: '/binder', icon: CollectionsBookmarkOutlined, match: (path) => path.startsWith('/binder') },
             { label: 'Want List', short: 'Wants', to: '/wants', icon: BookmarkBorderRounded, match: (path) => path === '/wants' },
         ],
     },
@@ -57,8 +57,9 @@ const NAV_SECTIONS = [
 const NAV_ITEMS = NAV_SECTIONS.flatMap((section) => section.items);
 const navItem = (to) => NAV_ITEMS.find((item) => item.to === to);
 
-// The four destinations people hit most on a phone; everything else is under More.
-const BOTTOM_NAV = ['/', '/binder', '/wants', '/sets'].map(navItem);
+// The phone tabs. Three of the four work signed out, which is how most people
+// use the site; Want List and Trade History are under More.
+const BOTTOM_NAV = ['/', '/sets', '/binder', '/trends'].map(navItem);
 
 const LEGAL_ITEMS = [
     { label: 'Support', to: '/support', icon: SupportAgentOutlined, match: (path) => path === '/support' },

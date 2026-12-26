@@ -50,6 +50,7 @@ import Header from '../components/elements/Header.jsx';
 import { Page, Panel, EmptyState } from '../components/layout/Page.jsx';
 import { tk } from '../theme/tokens.js';
 import { SearchDialog } from '../components/search/index.js';
+import SignInPreview from '../components/auth/SignInPreview.jsx';
 import SignInDialog from '../components/auth/SignInDialog.jsx';
 import CardImportDialog from '../components/binder/CardImportDialog.jsx';
 import {
@@ -878,31 +879,12 @@ const BinderCollection = ({ isWanted = false }) => {
         return (
             <>
                 <Header lastUpdatedTimestamp={lastUpdatedTimestamp} />
-                <Page maxWidth={720}>
-                    <Panel sx={{ mt: { xs: 2, md: 6 } }}>
-                        <EmptyState
-                            icon={isWanted ? <BookmarkBorderRounded /> : <CollectionsBookmarkOutlined />}
-                            title="Sign In Required"
-                            actions={(
-                                <>
-                                    <Button variant="contained" size="large" onClick={() => setSignInOpen(true)}>
-                                        Sign in
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        color="inherit"
-                                        size="large"
-                                        startIcon={<ArrowBackIcon />}
-                                        onClick={() => navigate('/')}
-                                    >
-                                        Back to Trading
-                                    </Button>
-                                </>
-                            )}
-                        >
-                            Sign in to sync your {listLabel.toLowerCase()} across devices.
-                        </EmptyState>
-                    </Panel>
+                <Page maxWidth={860}>
+                    <SignInPreview
+                        feature={isWanted ? 'wants' : 'binder'}
+                        onSignIn={() => setSignInOpen(true)}
+                        onBack={() => navigate('/')}
+                    />
                 </Page>
                 <SignInDialog open={signInOpen} onClose={() => setSignInOpen(false)} />
             </>

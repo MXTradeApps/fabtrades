@@ -35,6 +35,7 @@ import { normalizeTradeList, tradeDisplayName } from '../utils/tradeItems.js';
 import { CardThumbnail } from '../components/ui/CardImagePreview.jsx';
 import Header from '../components/elements/Header.jsx';
 import { Page, PageHeader, Panel, EmptyState } from '../components/layout/Page.jsx';
+import SignInPreview from '../components/auth/SignInPreview.jsx';
 import SignInDialog from '../components/auth/SignInDialog.jsx';
 
 /** Format an amount with a trade's currency_symbol when present (mobile trades). */
@@ -137,31 +138,12 @@ const TradeHistory = () => {
         return (
             <>
                 <Header lastUpdatedTimestamp={lastUpdatedTimestamp} />
-                <Page maxWidth={720}>
-                    <Panel sx={{ mt: { xs: 2, md: 6 } }}>
-                        <EmptyState
-                            icon={<HistoryRounded />}
-                            title="Sign In Required"
-                            actions={(
-                                <>
-                                    <Button variant="contained" size="large" onClick={() => setSignInOpen(true)}>
-                                        Sign in
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        color="inherit"
-                                        size="large"
-                                        startIcon={<ArrowBackIcon />}
-                                        onClick={() => navigate('/')}
-                                    >
-                                        Back to Trading
-                                    </Button>
-                                </>
-                            )}
-                        >
-                            Sign in to save trades and view your trade history.
-                        </EmptyState>
-                    </Panel>
+                <Page maxWidth={860}>
+                    <SignInPreview
+                        feature="history"
+                        onSignIn={() => setSignInOpen(true)}
+                        onBack={() => navigate('/')}
+                    />
                 </Page>
                 <SignInDialog open={signInOpen} onClose={() => setSignInOpen(false)} />
             </>

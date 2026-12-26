@@ -15,6 +15,7 @@ import ValueOverTime from '../components/binder/ValueOverTime.jsx';
 import DirectionList from '../components/movers/DirectionList.jsx';
 import { DAY_OPTIONS, segmentSx, windowLabel } from '../components/movers/trendListUtils.js';
 import { formatMoverAmount } from '../utils/moverFormat.js';
+import SignInPreview from '../components/auth/SignInPreview.jsx';
 import SignInDialog from '../components/auth/SignInDialog.jsx';
 import { useAuth } from '../contexts/AuthContext';
 import { usePriceType } from '../contexts/PriceContext.jsx';
@@ -202,31 +203,12 @@ const CollectionStats = () => {
         return (
             <>
                 <Header lastUpdatedTimestamp={lastUpdatedTimestamp} />
-                <Page maxWidth={720}>
-                    <Panel sx={{ mt: { xs: 2, md: 6 } }}>
-                        <EmptyState
-                            icon={<InsightsOutlined />}
-                            title="Sign In Required"
-                            actions={(
-                                <>
-                                    <Button variant="contained" size="large" onClick={() => setSignInOpen(true)}>
-                                        Sign in
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        color="inherit"
-                                        size="large"
-                                        startIcon={<ArrowBackIcon />}
-                                        onClick={() => navigate('/')}
-                                    >
-                                        Back
-                                    </Button>
-                                </>
-                            )}
-                        >
-                            Sign in to sync your binder across devices.
-                        </EmptyState>
-                    </Panel>
+                <Page maxWidth={860}>
+                    <SignInPreview
+                        feature="stats"
+                        onSignIn={() => setSignInOpen(true)}
+                        onBack={() => navigate('/')}
+                    />
                 </Page>
                 <SignInDialog open={signInOpen} onClose={() => setSignInOpen(false)} />
             </>
