@@ -134,29 +134,29 @@ describe('CardDetailModal', () => {
     test('off the balancer both sides can be added, with a way back to the trade', async () => {
         const addToTrade = jest.fn(() => true);
         await renderModal({ path: '/sets/1', addToTrade });
-        fireEvent.click(screen.getByRole('button', { name: 'Add to Have' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Add to my cards' }));
         expect(addToTrade).toHaveBeenCalledWith('have', pricedPrinting);
-        expect(screen.getByText('Added Lightning Press to Cards I Have')).toBeInTheDocument();
+        expect(screen.getByText('Added Lightning Press to my cards')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View trade', hidden: true })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Want List' })).toBeInTheDocument();
     });
 
-    test('on / Add to Want adds to the Want side without closing', async () => {
+    test('on / Add to their cards adds to their side without closing', async () => {
         const addToTrade = jest.fn(() => true);
         await renderModal({ path: '/', addToTrade });
         const dialog = screen.getByRole('dialog');
-        fireEvent.click(screen.getByRole('button', { name: 'Add to Want' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Add to their cards' }));
         expect(addToTrade).toHaveBeenCalledWith('want', pricedPrinting);
         expect(screen.getByRole('dialog')).toBe(dialog);
-        expect(screen.getByText('Added Lightning Press to Cards I Want')).toBeInTheDocument();
+        expect(screen.getByText('Added Lightning Press to their cards')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'View trade' })).not.toBeInTheDocument();
     });
 
-    test('a card opened from the Have side leads with Add to Have', async () => {
+    test('a card opened from the Have side leads with Add to my cards', async () => {
         const addToTrade = jest.fn(() => true);
         await renderModal({ path: '/', addToTrade, side: 'have' });
-        const have = screen.getByRole('button', { name: 'Add to Have' });
-        const want = screen.getByRole('button', { name: 'Add to Want' });
+        const have = screen.getByRole('button', { name: 'Add to my cards' });
+        const want = screen.getByRole('button', { name: 'Add to their cards' });
         expect(have.compareDocumentPosition(want) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(have).toHaveClass('MuiButton-contained');
         fireEvent.click(have);

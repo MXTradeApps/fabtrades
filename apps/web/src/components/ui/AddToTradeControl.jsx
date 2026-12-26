@@ -3,8 +3,8 @@ import { Box, ButtonBase, IconButton, Menu, MenuItem } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 
 const SIDES = [
-    { side: 'have', short: 'Have', label: 'Add to Cards I Have' },
-    { side: 'want', short: 'Want', label: 'Add to Cards I Want' },
+    { side: 'have', short: 'Mine', label: 'Add to my cards', color: 'primary.main' },
+    { side: 'want', short: 'Theirs', label: 'Add to their cards', color: 'info.main' },
 ];
 
 /**
@@ -57,7 +57,7 @@ const AddToTradeControl = ({ cardName, onAdd, compact = false }) => {
 
     return (
         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-            {SIDES.map(({ side, short, label }) => (
+            {SIDES.map(({ side, short, label, color }) => (
                 <ButtonBase
                     key={side}
                     aria-label={`${label}: ${cardName}`}
@@ -75,7 +75,8 @@ const AddToTradeControl = ({ cardName, onAdd, compact = false }) => {
                         fontWeight: 650,
                         whiteSpace: 'nowrap',
                         transition: 'color 120ms ease, border-color 120ms ease, background-color 120ms ease',
-                        '&:hover': { color: 'primary.main', borderColor: 'primary.main', bgcolor: 'action.hover' },
+                        // Each side keeps its own color: copper is mine, blue is theirs.
+                        '&:hover': { color, borderColor: color, bgcolor: 'action.hover' },
                     }}
                 >
                     <AddRoundedIcon sx={{ fontSize: '0.95rem' }} />

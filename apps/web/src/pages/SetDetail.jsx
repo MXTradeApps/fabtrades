@@ -134,13 +134,13 @@ const PRICE_COLUMNS = [
 
 // Rank · art · name/meta · buy link · Market · Low · High · add to trade.
 // Phones fold Low and High under Market so the row keeps one line of name.
-const TRADE_SIDE_TITLES = { have: 'Cards I Have', want: 'Cards I Want' };
+const TRADE_SIDE_TITLES = { have: 'my cards', want: 'their cards' };
 
 const ROW_GRID = {
     display: 'grid',
     gridTemplateColumns: {
         xs: '22px auto minmax(0, 1fr) auto 36px',
-        sm: '28px auto minmax(0, 1fr) auto 84px 72px 72px 132px',
+        sm: '28px auto minmax(0, 1fr) auto 84px 72px 72px 140px',
     },
     alignItems: 'center',
     columnGap: { xs: 1.25, sm: 1.75 },

@@ -34,7 +34,7 @@ import { upsertEntry, getBinderEntries } from '../../services/binder.js';
 import { targetOwnedBinderId } from '../../utils/openBinder.js';
 import { formatCardType } from '../../utils/searchUtils.js';
 
-const TRADE_SIDE_TITLES = { have: 'Cards I Have', want: 'Cards I Want' };
+const TRADE_SIDE_TITLES = { have: 'my cards', want: 'their cards' };
 
 function versionLabel(card) {
     const finish = formatCardType(card.subTypeName) || card.subTypeName || 'Normal';
@@ -379,12 +379,13 @@ export function CardDetailModal({
                                     <Button
                                         key={tradeSide}
                                         variant={i === 0 ? 'contained' : 'outlined'}
-                                        color={i === 0 ? 'primary' : 'inherit'}
+                                        // Copper is my side and blue is theirs, so the lead button says whose it is.
+                                        color={i === 0 ? (tradeSide === 'have' ? 'primary' : 'info') : 'inherit'}
                                         startIcon={<SwapHorizRounded />}
                                         onClick={() => handleAddToTrade(tradeSide)}
                                         fullWidth
                                     >
-                                        {tradeSide === 'have' ? 'Add to Have' : 'Add to Want'}
+                                        {tradeSide === 'have' ? 'Add to my cards' : 'Add to their cards'}
                                     </Button>
                                 ))}
                                 <Button
