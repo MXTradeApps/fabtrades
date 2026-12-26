@@ -782,7 +782,7 @@ describe('BinderGrid', () => {
         expect(screen.queryByTestId('binder-selection-bar')).not.toBeInTheDocument();
     });
 
-    test('Add to trade appends Binder picks to Cards I Have and Want List picks to Cards I Want', async () => {
+    test('Add to trade appends Binder picks to My cards and Want List picks to Their cards', async () => {
         localStorage.setItem(TRADE_DRAFT_KEY, JSON.stringify({
             v: 1,
             have: [{ uniqueId: 'already-here', name: 'Existing', subTypeName: 'Normal', quantity: 1, price: 1 }],
@@ -809,7 +809,7 @@ describe('BinderGrid', () => {
         await screen.findByTestId(`binder-entry-row-${pricedPrinting._uniqueId}`);
         fireEvent.click(screen.getByLabelText(`Select ${pricedPrinting.name}`));
         fireEvent.click(screen.getByTestId('binder-bulk-trade'));
-        expect(await screen.findByText('Added 1 card to Cards I Have')).toBeInTheDocument();
+        expect(await screen.findByText('Added 1 card to My cards')).toBeInTheDocument();
         expect(screen.getByTestId('binder-trade-toast-view')).toBeInTheDocument();
         expect(screen.queryByTestId('binder-selection-bar')).not.toBeInTheDocument();
         unmount();
@@ -818,7 +818,7 @@ describe('BinderGrid', () => {
         await screen.findByTestId(`binder-entry-row-${unpricedPrinting._uniqueId}`);
         fireEvent.click(screen.getByLabelText(`Select ${unpricedPrinting.name}`));
         fireEvent.click(screen.getByTestId('binder-bulk-trade'));
-        expect(await screen.findByText('Added 1 card to Cards I Want')).toBeInTheDocument();
+        expect(await screen.findByText('Added 1 card to Their cards')).toBeInTheDocument();
 
         const draft = loadTradeDraft();
         expect(draft.have.map((c) => c.uniqueId)).toEqual(['already-here', pricedPrinting._uniqueId]);

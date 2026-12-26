@@ -77,6 +77,10 @@ export const shell = {
     bottomNavHeight: 64,
 };
 
+// The two sides of a trade. Each colour means that side and nothing else:
+// copper is mine, blue is theirs. Green and red stay with price movement.
+export const sideColor = { mine: 'primary.main', theirs: 'info.main' };
+
 // Tokens for whichever theme is active. Falls back by palette mode so
 // components still render under a bare MUI theme (tests use createTheme()).
 export const tk = (theme) => theme?.tokens ?? tokens[theme?.palette?.mode] ?? tokens.light;

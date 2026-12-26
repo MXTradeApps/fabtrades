@@ -32,8 +32,8 @@ function utf8ToBase64(str) {
  * Produces the exact payload `decodeTradeFromURL` expects: base64 JSON
  * `{ v: 1, t: <minutes>, h: [[uniqueId|name, price, quantity], ...], w: [...] }`.
  *
- * @param {Array} haveList - Cards on the "Cards I Have" side
- * @param {Array} wantList - Cards on the "Cards I Want" side
+ * @param {Array} haveList - Cards on the "My cards" side
+ * @param {Array} wantList - Cards on the "Their cards" side
  * @returns {string|null} Absolute URL, or null when the trade is empty
  */
 export function encodeTradeToURL(haveList = [], wantList = []) {

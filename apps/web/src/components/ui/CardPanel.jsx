@@ -9,7 +9,7 @@ import {
 import SearchIcon from '@mui/icons-material/Search';
 import CardList from './CardList.jsx';
 import { SearchInput, SearchDialog } from '../search';
-import { tk } from "../../theme/tokens.js";
+import { tk, sideColor } from "../../theme/tokens.js";
 
 const CardPanel = ({ 
     title, 
@@ -24,6 +24,7 @@ const CardPanel = ({
     isLandscape = false,
     viewMode = 'list',
     tone,
+    searchTitle,
 }) => {
     const theme = useTheme();
     const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
@@ -37,7 +38,7 @@ const CardPanel = ({
         }
         return counts;
     }, [cards]);
-    const toneColor = tone === 'want' ? 'success.main' : tone === 'have' ? 'primary.main' : null;
+    const toneColor = tone === 'want' ? sideColor.theirs : tone === 'have' ? sideColor.mine : null;
 
     return (
         <Paper 
@@ -109,7 +110,7 @@ const CardPanel = ({
                                     if (!disabled) setSearchDialogOpen(true);
                                 }
                             }}
-                            aria-label={`Search cards for ${title}`}
+                            aria-label={searchTitle || `Search cards for ${title}`}
                             sx={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -169,7 +170,7 @@ const CardPanel = ({
             <SearchDialog
                 open={searchDialogOpen}
                 onClose={() => setSearchDialogOpen(false)}
-                title={`Search Cards for ${title}`}
+                title={searchTitle || `Search Cards for ${title}`}
                 items={cardOptions || []}
                 onSelect={(card) => {
                     if (card) onAddCard(card);

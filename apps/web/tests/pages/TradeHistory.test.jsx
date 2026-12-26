@@ -145,7 +145,7 @@ describe('TradeHistory — the list', () => {
         const row = await waitFor(() => tradeRow('Armory night'));
 
         expect(within(row).getByText('2 hours ago')).toBeInTheDocument();
-        expect(within(row).getByText('Diff: -$21.00')).toBeInTheDocument();
+        expect(within(row).getByText('You’re ahead by $21.00')).toBeInTheDocument();
         expect(within(row).getByText('Gave')).toBeInTheDocument();
         expect(within(row).getByText('2× Sink Below (Red) (Normal)')).toBeInTheDocument();
         expect(within(row).getByText('$4.50 ea')).toBeInTheDocument();
@@ -160,7 +160,7 @@ describe('TradeHistory — the list', () => {
         const row = await waitFor(() => tradeRow(title));
 
         expect(within(row).getByText('3 days ago')).toBeInTheDocument();
-        expect(within(row).getByText('Diff: +€12.50')).toBeInTheDocument();
+        expect(within(row).getByText('They’re ahead by €12.50')).toBeInTheDocument();
         expect(within(row).getByText('1× Command and Conquer (Cold Foil)')).toBeInTheDocument();
         expect(within(row).getByText('€2.50 ea')).toBeInTheDocument();
         expect(within(row).getByText('Cash')).toBeInTheDocument();
@@ -202,10 +202,10 @@ describe('TradeHistory — the list', () => {
         expect(within(row).queryByText('Got')).not.toBeInTheDocument();
     });
 
-    it('shows a zero difference without a sign', async () => {
+    it('shows a zero difference as an even trade', async () => {
         getUserTrades.mockResolvedValue({ data: [{ ...webTrade, diff: 0 }], error: null });
         renderPage();
-        expect(await screen.findByText('Diff: $0.00')).toBeInTheDocument();
+        expect(await screen.findByText('Even trade')).toBeInTheDocument();
     });
 
     it('opens card details for a card still in the catalog, and not for one that left it', async () => {

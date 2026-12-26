@@ -32,6 +32,8 @@ import { getUserTrades, deleteTrade } from '../services/tradeHistory';
 import { useCardData } from '../hooks/useCardData.jsx';
 import { useCardDetail } from '../contexts/CardDetailContext.jsx';
 import { normalizeTradeList, tradeDisplayName } from '../utils/tradeItems.js';
+import { tradeVerdict } from '../utils/trade.js';
+import { sideColor } from '../theme/tokens.js';
 import { CardThumbnail } from '../components/ui/CardImagePreview.jsx';
 import Header from '../components/elements/Header.jsx';
 import { Page, PageHeader, Panel, EmptyState } from '../components/layout/Page.jsx';
@@ -264,13 +266,14 @@ const TradeHistory = () => {
                                                 {formatDate(trade.created_at)}
                                             </Typography>
                                         </Box>
-                                        {/* Diff colors match the trade calculator:
-                                            positive = your side is worth more (primary),
-                                            negative = their side is worth more (success) */}
+                                        {/* Same words and colours as the trade calculator:
+                                            whoever came out ahead, in that side's colour. */}
                                         <Chip
                                             size="small"
-                                            label={`Diff: ${diffValue > 0 ? '+' : ''}${formatTradeMoney(trade.diff, trade.currency_symbol)}`}
-                                            color={diffValue > 0 ? 'primary' : diffValue < 0 ? 'success' : 'default'}
+                                            label={tradeVerdict(diffValue, {
+                                                format: (amount) => formatTradeMoney(amount, trade.currency_symbol),
+                                            }).text}
+                                            color={diffValue >= 0.01 ? 'info' : diffValue <= -0.01 ? 'primary' : 'default'}
                                             sx={{ flexShrink: 0 }}
                                         />
                                         <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
@@ -442,7 +445,7 @@ function TradeSideList({
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                 <Box
                     aria-hidden
-                    sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: label === 'Gave' ? 'primary.main' : 'success.main' }}
+                    sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: label === 'Gave' ? sideColor.mine : sideColor.theirs }}
                 />
                 <Typography variant="overline" sx={{ color: mutedColor, lineHeight: 1.4 }}>
                     {label}

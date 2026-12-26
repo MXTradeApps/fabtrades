@@ -94,7 +94,8 @@ const Home = () => {
                     {HOME_HEADING}
                 </h1>
                 <CardPanel
-                    title="Cards I Have"
+                    title="My cards"
+                    searchTitle="Add my cards"
                     tone="have"
                     cards={tradeState.haveList}
                     cardOptions={cardOptions}
@@ -126,7 +127,8 @@ const Home = () => {
                 />
 
                 <CardPanel
-                    title="Cards I Want"
+                    title="Their cards"
+                    searchTitle="Add their cards"
                     tone="want"
                     cards={tradeState.wantList}
                     cardOptions={cardOptions}

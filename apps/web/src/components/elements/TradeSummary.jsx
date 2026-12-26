@@ -27,7 +27,7 @@ import { encodeTradeToURL } from "../../utils/urlEncoding.js";
 import { confirmTrade } from "../../services/confirmTrade.js";
 import { FreeLimits } from "../../utils/freeLimits.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
-import { tk } from "../../theme/tokens.js";
+import { tk, sideColor } from "../../theme/tokens.js";
 
 // One side of the trade: label, card count, market total and observed Low.
 const SideTotal = ({ label, count, market, low, tone, align = 'left', compact }) => (
@@ -78,8 +78,8 @@ const BalanceBar = ({ give, get, height = 6 }) => {
             aria-label={total > 0 ? `You give ${Math.round(givePct)}% of the trade value` : 'No cards in the trade yet'}
             sx={{ display: 'flex', gap: '3px', height, width: '100%' }}
         >
-            <Box sx={{ width: `${givePct}%`, minWidth: 3, borderRadius: 999, bgcolor: total > 0 ? 'primary.main' : 'action.hover', transition: 'width 240ms ease' }} />
-            <Box sx={{ flex: 1, minWidth: 3, borderRadius: 999, bgcolor: total > 0 ? 'success.main' : 'action.hover', transition: 'width 240ms ease' }} />
+            <Box sx={{ width: `${givePct}%`, minWidth: 3, borderRadius: 999, bgcolor: total > 0 ? sideColor.mine : 'action.hover', transition: 'width 240ms ease' }} />
+            <Box sx={{ flex: 1, minWidth: 3, borderRadius: 999, bgcolor: total > 0 ? sideColor.theirs : 'action.hover', transition: 'width 240ms ease' }} />
         </Box>
     );
 };
@@ -118,7 +118,7 @@ const TradeSummary = ({
     const wantCardCount = getTotalCardCount(wantList);
     const hasCards = haveList.length > 0 || wantList.length > 0;
 
-    // The trade post reads "Cards I Want" as Looking for and "Cards I Have" as Have.
+    // The trade post reads "Their cards" as Looking for and "My cards" as Have.
     const toPostItems = (list) =>
         list.map((card) => ({
             name: card.name,
@@ -221,9 +221,9 @@ const TradeSummary = ({
     const even = verdict.side === 'even' || verdict.side === 'empty';
     // The side that comes out ahead takes that side's colour; the words carry the meaning.
     const verdictColor = verdict.side === 'them'
-        ? 'primary.main'
+        ? sideColor.theirs
         : verdict.side === 'you'
-            ? 'success.main'
+            ? sideColor.mine
             : verdict.side === 'even' ? 'text.primary' : 'text.secondary';
 
     const clearUrlButton = hasLoadedFromURL && urlTradeData && (
@@ -393,8 +393,8 @@ const TradeSummary = ({
                 <BalanceBar give={haveTotal} get={wantTotal} />
 
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
-                    <SideTotal label="You give" count={haveCardCount} market={haveTotal} low={haveLowTotal} tone="primary.main" />
-                    <SideTotal label="You get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone="success.main" align="right" />
+                    <SideTotal label="You give" count={haveCardCount} market={haveTotal} low={haveLowTotal} tone={sideColor.mine} />
+                    <SideTotal label="You get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone={sideColor.theirs} align="right" />
                 </Box>
 
                 {unpricedWarning}
@@ -476,7 +476,7 @@ const TradeSummary = ({
                 }}
             >
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'start', gap: 1 }}>
-                    <SideTotal label="Give" count={haveCardCount} market={haveTotal} low={haveLowTotal} tone="primary.main" compact />
+                    <SideTotal label="You give" count={haveCardCount} market={haveTotal} low={haveLowTotal} tone={sideColor.mine} compact />
                     <Box sx={{ textAlign: 'center', minWidth: 0 }}>
                         {showLowDiff && (
                             <>
@@ -489,7 +489,7 @@ const TradeSummary = ({
                             </>
                         )}
                     </Box>
-                    <SideTotal label="Get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone="success.main" align="right" compact />
+                    <SideTotal label="You get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone={sideColor.theirs} align="right" compact />
                 </Box>
                 {unpricedWarning}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
@@ -540,8 +540,8 @@ const TradeSummary = ({
             <DialogTitle>Confirm Trade</DialogTitle>
             <DialogContent>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-                    Giving {haveCardCount} {haveCardCount === 1 ? 'card' : 'cards'} ·
-                    {' '}Receiving {wantCardCount} {wantCardCount === 1 ? 'card' : 'cards'}
+                    You give {haveCardCount} {haveCardCount === 1 ? 'card' : 'cards'} ·
+                    {' '}You get {wantCardCount} {wantCardCount === 1 ? 'card' : 'cards'}
                 </Typography>
                 <FormControlLabel
                     control={
