@@ -87,6 +87,10 @@ body {
     width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
+    /* `clip` trims sideways overflow without turning #root into a scroll
+       container, which `hidden` does and which stops position: sticky from
+       tracking the page scroll. Browsers without `clip` keep `hidden`. */
+    overflow-x: clip;
     /* Room for the fixed sidebar (desktop) or bottom tab bar (mobile) in Header */
     padding-top: var(--shell-top);
     padding-left: var(--shell-left);

@@ -3,6 +3,8 @@ import {
   calculateLowTotal,
   calculateDiff,
   summarizeUnpriced,
+  formatMoney,
+  tradeVerdict,
 } from '../../src/utils/trade.js';
 
 describe('calculateTotal', () => {
@@ -73,5 +75,47 @@ describe('summarizeUnpriced', () => {
 
   test('is empty when every card is priced', () => {
     expect(summarizeUnpriced([{ price: 1, quantity: 1 }], [])).toEqual({ count: 0, lowTotal: 0 });
+  });
+});
+
+describe('formatMoney', () => {
+  test('keeps whole amounts short and always shows both cent digits otherwise', () => {
+    expect(formatMoney(12)).toBe('$12');
+    expect(formatMoney(4.5)).toBe('$4.50');
+    expect(formatMoney(1234.567)).toBe('$1,234.57');
+    expect(formatMoney(null)).toBe('$0');
+  });
+});
+
+describe('tradeVerdict', () => {
+  // diff is what you give minus what you get.
+  test('you are ahead when you get more than you give', () => {
+    expect(tradeVerdict(-21)).toEqual({ side: 'you', text: 'You’re ahead by $21' });
+    expect(tradeVerdict(-12.4)).toEqual({ side: 'you', text: 'You’re ahead by $12.40' });
+  });
+
+  test('they are ahead when you give more than you get', () => {
+    expect(tradeVerdict(12.25)).toEqual({ side: 'them', text: 'They’re ahead by $12.25' });
+    expect(tradeVerdict(1500)).toEqual({ side: 'them', text: 'They’re ahead by $1,500' });
+  });
+
+  test('a gap under a cent is an even trade, in either direction', () => {
+    expect(tradeVerdict(0)).toEqual({ side: 'even', text: 'Even trade' });
+    expect(tradeVerdict(0.004).side).toBe('even');
+    expect(tradeVerdict(-0.009).side).toBe('even');
+    expect(tradeVerdict(0.01).side).toBe('them');
+    expect(tradeVerdict(-0.01).text).toBe('You’re ahead by $0.01');
+  });
+
+  test('an empty trade asks for cards instead of calling it even', () => {
+    expect(tradeVerdict(0, { hasCards: false })).toEqual({
+      side: 'empty',
+      text: 'Add cards to see who’s ahead',
+    });
+  });
+
+  test('treats a missing difference as even once there are cards', () => {
+    expect(tradeVerdict(undefined).side).toBe('even');
+    expect(tradeVerdict(NaN).side).toBe('even');
   });
 });

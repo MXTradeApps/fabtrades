@@ -93,10 +93,10 @@ describe('TradeSummary — the balance', () => {
 
     it('says who is ahead in the wide layout', () => {
         const { rerender, props } = renderSummary({ isLandscape: true });
-        expect(screen.getByText('You get $21 more')).toBeInTheDocument();
+        expect(screen.getByText('You’re ahead by $21')).toBeInTheDocument();
 
         rerender(<TradeSummary {...props} diff={12.25} />);
-        expect(screen.getByText('You give $12.25 more')).toBeInTheDocument();
+        expect(screen.getByText('They’re ahead by $12.25')).toBeInTheDocument();
     });
 
     it('calls a trade within a cent even', () => {
@@ -105,14 +105,43 @@ describe('TradeSummary — the balance', () => {
         expect(screen.queryByText(/Low difference/)).not.toBeInTheDocument();
     });
 
-    it('signs the difference in the compact layout', () => {
+    it('says who is ahead in words in the phone verdict bar', () => {
         const { rerender, props } = renderSummary();
-        expect(screen.getByText('−$21')).toBeInTheDocument();
-        expect(screen.getByText('Low −$17')).toBeInTheDocument();
+        const bar = screen.getByTestId('trade-verdict-bar');
+        expect(within(bar).getByRole('status')).toHaveTextContent('You’re ahead by $21');
+        expect(screen.getByText('Low difference')).toBeInTheDocument();
+        expect(screen.getByText('−$17')).toBeInTheDocument();
 
         rerender(<TradeSummary {...props} diff={5} lowDiff={3} />);
-        expect(screen.getByText('+$5')).toBeInTheDocument();
-        expect(screen.getByText('Low +$3')).toBeInTheDocument();
+        expect(within(bar).getByRole('status')).toHaveTextContent('They’re ahead by $5');
+        expect(screen.getByText('+$3')).toBeInTheDocument();
+
+        rerender(<TradeSummary {...props} diff={0} lowDiff={0} />);
+        expect(within(bar).getByRole('status')).toHaveTextContent('Even trade');
+    });
+
+    it('keeps the verdict bar and the split bar outside the scrolling details', () => {
+        renderSummary();
+        const bar = screen.getByTestId('trade-verdict-bar');
+        expect(within(bar).getByRole('img', { name: /of the trade value/ })).toBeInTheDocument();
+        expect(within(bar).queryByTestId('share-trade-button')).not.toBeInTheDocument();
+        expect(screen.getByRole('region', { name: 'Trade balance' })).not.toContainElement(bar);
+    });
+
+    it('flags unpriced cards in the verdict bar and keeps the full warning', () => {
+        renderSummary({
+            haveList: [...have, { name: 'Promo', uniqueId: 'promo', price: 0, lowPrice: 12, quantity: 2 }],
+        });
+        expect(within(screen.getByTestId('trade-verdict-bar')).getByTestId('unpriced-flag'))
+            .toHaveTextContent('2 unpriced');
+        expect(screen.getByTestId('unpriced-warning'))
+            .toHaveTextContent('2 cards have no market price and are not counted in this difference. Lowest listing: $24.');
+    });
+
+    it('does not flag anything when every card is priced', () => {
+        renderSummary();
+        expect(screen.queryByTestId('unpriced-flag')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('unpriced-warning')).not.toBeInTheDocument();
     });
 
     it('describes the split for screen readers', () => {
@@ -126,6 +155,8 @@ describe('TradeSummary — the balance', () => {
             haveLowTotal: 0, wantLowTotal: 0, diff: 0, lowDiff: 0,
         });
         expect(screen.getByText('Give · 0 cards')).toBeInTheDocument();
+        expect(screen.getByText('Add cards to see who’s ahead')).toBeInTheDocument();
+        expect(screen.queryByText('Even trade')).not.toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'No cards in the trade yet' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Confirm Trade' })).toBeDisabled();
         expect(screen.getByTestId('share-trade-button')).toBeDisabled();

@@ -21,24 +21,13 @@ import {
     IosShare as IosShareIcon,
     DeleteSweepOutlined as ClearTradeIcon,
 } from '@mui/icons-material';
-import { summarizeUnpriced } from "../../utils/trade.js";
+import { formatMoney as money, summarizeUnpriced, tradeVerdict } from "../../utils/trade.js";
 import ShareTradeDialog from "./ShareTradeDialog.jsx";
 import { encodeTradeToURL } from "../../utils/urlEncoding.js";
 import { confirmTrade } from "../../services/confirmTrade.js";
 import { FreeLimits } from "../../utils/freeLimits.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import { tk } from "../../theme/tokens.js";
-
-// Whole amounts stay short ($12); anything with cents always shows both digits.
-const money = (value) => {
-    const amount = Math.round(Number(value || 0) * 100) / 100;
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-        maximumFractionDigits: 2,
-    }).format(amount);
-};
 
 // One side of the trade: label, card count, market total and observed Low.
 const SideTotal = ({ label, count, market, low, tone, align = 'left', compact }) => (
@@ -228,13 +217,14 @@ const TradeSummary = ({
     const marketDiffLabel = money(Math.abs(diff));
     const lowDiffLabel = `${lowDiff > 0 ? '+' : lowDiff < 0 ? '−' : ''}${money(Math.abs(lowDiff))}`;
     const showLowDiff = Math.abs(lowDiff) >= 0.01 || haveLowTotal > 0 || wantLowTotal > 0;
-    const even = Math.abs(diff) < 0.01;
-    const verdict = even
-        ? 'Even trade'
-        : diff > 0
-            ? `You give ${marketDiffLabel} more`
-            : `You get ${marketDiffLabel} more`;
-    const verdictColor = even ? 'text.secondary' : diff > 0 ? 'primary.main' : 'success.main';
+    const verdict = tradeVerdict(diff, { hasCards });
+    const even = verdict.side === 'even' || verdict.side === 'empty';
+    // The side that comes out ahead takes that side's colour; the words carry the meaning.
+    const verdictColor = verdict.side === 'them'
+        ? 'primary.main'
+        : verdict.side === 'you'
+            ? 'success.main'
+            : verdict.side === 'even' ? 'text.primary' : 'text.secondary';
 
     const clearUrlButton = hasLoadedFromURL && urlTradeData && (
         <Tooltip title="Clear loaded trade data from URL">
@@ -390,8 +380,8 @@ const TradeSummary = ({
                     >
                         {even ? money(0) : marketDiffLabel}
                     </Typography>
-                    <Typography sx={{ fontSize: '0.875rem', fontWeight: 650, color: verdictColor, mt: 0.25 }}>
-                        {verdict}
+                    <Typography role="status" sx={{ fontSize: '0.875rem', fontWeight: 650, color: verdictColor, mt: 0.25 }}>
+                        {verdict.text}
                     </Typography>
                     {showLowDiff && (
                         <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 0.25, fontVariantNumeric: 'tabular-nums' }}>
@@ -415,50 +405,92 @@ const TradeSummary = ({
                 {clearTradeButton}
             </Box>
         ) : (
+            <>
+            {/* Verdict bar: sits between the two lists and pins to whichever
+                edge of the screen it would otherwise scroll past, clear of the
+                top bar and the bottom navigation. */}
             <Box
                 component="section"
-                aria-label="Trade balance"
+                aria-label="Trade verdict"
+                data-testid="trade-verdict-bar"
                 sx={{
+                    position: 'sticky',
+                    top: 'var(--shell-top)',
+                    bottom: 'var(--shell-bottom)',
+                    zIndex: 5,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 1,
-                    px: 2,
-                    py: 1.5,
+                    gap: 0.875,
+                    pt: 1.25,
+                    pb: 1.25,
+                    pl: 'max(16px, env(safe-area-inset-left, 0px))',
+                    pr: 'max(16px, env(safe-area-inset-right, 0px))',
                     bgcolor: 'background.paper',
                     borderTop: 1,
                     borderBottom: 1,
                     borderColor: 'divider',
                 }}
             >
-                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, minHeight: 24 }}>
+                    <Typography
+                        role="status"
+                        sx={{
+                            fontFamily: (t) => t.typography.h1.fontFamily,
+                            fontWeight: verdict.side === 'empty' ? 600 : 750,
+                            fontStretch: '106%',
+                            fontSize: verdict.side === 'empty' ? '0.875rem' : '1rem',
+                            lineHeight: 1.25,
+                            color: verdictColor,
+                            fontVariantNumeric: 'tabular-nums',
+                            minWidth: 0,
+                        }}
+                    >
+                        {verdict.text}
+                    </Typography>
+                    {unpriced.count > 0 && (
+                        <Box
+                            data-testid="unpriced-flag"
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}
+                        >
+                            <WarningIcon aria-hidden sx={{ fontSize: '0.9375rem', color: 'warning.main' }} />
+                            <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                                {unpriced.count} unpriced
+                            </Typography>
+                        </Box>
+                    )}
+                </Box>
+                <BalanceBar give={haveTotal} get={wantTotal} height={4} />
+            </Box>
+            <Box
+                component="section"
+                aria-label="Trade balance"
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1.25,
+                    px: 2,
+                    py: 1.5,
+                    bgcolor: 'background.paper',
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                }}
+            >
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'start', gap: 1 }}>
                     <SideTotal label="Give" count={haveCardCount} market={haveTotal} low={haveLowTotal} tone="primary.main" compact />
                     <Box sx={{ textAlign: 'center', minWidth: 0 }}>
-                        <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: 'text.secondary' }}>
-                            Difference
-                        </Typography>
-                        <Typography
-                            sx={{
-                                fontFamily: (t) => t.typography.h1.fontFamily,
-                                fontWeight: 800,
-                                fontStretch: '110%',
-                                fontSize: '1.125rem',
-                                lineHeight: 1.2,
-                                color: verdictColor,
-                                fontVariantNumeric: 'tabular-nums',
-                                whiteSpace: 'nowrap',
-                            }}
-                        >
-                            {even ? money(0) : `${diff > 0 ? '+' : '−'}${marketDiffLabel}`}
-                        </Typography>
                         {showLowDiff && (
-                            <Typography sx={{ fontSize: '0.625rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                                Low {lowDiffLabel}
-                            </Typography>
+                            <>
+                                <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: 'text.secondary', whiteSpace: 'nowrap' }}>
+                                    Low difference
+                                </Typography>
+                                <Typography sx={{ fontSize: '0.8125rem', fontWeight: 650, lineHeight: 1.5, color: 'text.secondary', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                                    {lowDiffLabel}
+                                </Typography>
+                            </>
                         )}
                     </Box>
                     <SideTotal label="Get" count={wantCardCount} market={wantTotal} low={wantLowTotal} tone="success.main" align="right" compact />
                 </Box>
-                <BalanceBar give={haveTotal} get={wantTotal} height={4} />
                 {unpricedWarning}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 1 }}>
                     {ageWarning}
@@ -468,6 +500,7 @@ const TradeSummary = ({
                     {clearUrlButton}
                 </Box>
             </Box>
+            </>
         )}
 
         {/* Clear Confirmation Dialog */}
