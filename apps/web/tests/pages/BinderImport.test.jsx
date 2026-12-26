@@ -197,7 +197,7 @@ describe('Binder CSV import', () => {
     test('signed-out /binder/import uses the Binder sign-in gate', async () => {
         mockUser = null;
         renderImport('/binder/import');
-        expect(await screen.findByText('Sign In Required')).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Know what your binder is worth' })).toBeInTheDocument();
         expect(screen.queryByTestId('import-file')).not.toBeInTheDocument();
     });
 
