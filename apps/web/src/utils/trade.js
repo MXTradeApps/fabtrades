@@ -44,12 +44,13 @@ export const formatMoney = (value) => {
  * Who comes out ahead, in words. `diff` is what you give minus what you get at
  * market, so a positive diff means the other trader receives more value.
  * `side` is 'empty' | 'even' | 'you' | 'them'; a gap under a cent is even.
+ * `format` turns the gap into money, for trades saved in another currency.
  */
-export const tradeVerdict = (diff, { hasCards = true } = {}) => {
+export const tradeVerdict = (diff, { hasCards = true, format = formatMoney } = {}) => {
     if (!hasCards) return { side: 'empty', text: 'Add cards to see who’s ahead' };
     const gap = Number(diff) || 0;
     if (Math.abs(gap) < 0.01) return { side: 'even', text: 'Even trade' };
-    const amount = formatMoney(Math.abs(gap));
+    const amount = format(Math.abs(gap));
     return gap > 0
         ? { side: 'them', text: `They’re ahead by ${amount}` }
         : { side: 'you', text: `You’re ahead by ${amount}` };

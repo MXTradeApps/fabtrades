@@ -74,8 +74,8 @@ beforeEach(() => {
 describe('TradeSummary — the balance', () => {
     it('counts copies, not lines, on each side', () => {
         renderSummary();
-        expect(screen.getByText('Give · 2 cards')).toBeInTheDocument();
-        expect(screen.getByText('Get · 1 card')).toBeInTheDocument();
+        expect(screen.getByText('You give · 2 cards')).toBeInTheDocument();
+        expect(screen.getByText('You get · 1 card')).toBeInTheDocument();
     });
 
     it('shows each side total with its Low value', () => {
@@ -154,7 +154,7 @@ describe('TradeSummary — the balance', () => {
             haveList: [], wantList: [], haveTotal: 0, wantTotal: 0,
             haveLowTotal: 0, wantLowTotal: 0, diff: 0, lowDiff: 0,
         });
-        expect(screen.getByText('Give · 0 cards')).toBeInTheDocument();
+        expect(screen.getByText('You give · 0 cards')).toBeInTheDocument();
         expect(screen.getByText('Add cards to see who’s ahead')).toBeInTheDocument();
         expect(screen.queryByText('Even trade')).not.toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'No cards in the trade yet' })).toBeInTheDocument();
@@ -164,7 +164,7 @@ describe('TradeSummary — the balance', () => {
 
     it('treats a line without a quantity as one copy', () => {
         renderSummary({ haveList: [{ name: 'Card', price: 1 }] });
-        expect(screen.getByText('Give · 1 card')).toBeInTheDocument();
+        expect(screen.getByText('You give · 1 card')).toBeInTheDocument();
     });
 });
 
@@ -264,7 +264,7 @@ describe('TradeSummary — confirming a trade', () => {
         renderSummary();
         const dialog = openConfirm();
 
-        expect(within(dialog).getByText(/Giving 2 cards · Receiving 1 card/)).toBeInTheDocument();
+        expect(within(dialog).getByText(/You give 2 cards · You get 1 card/)).toBeInTheDocument();
         expect(within(dialog).getByLabelText('Remove my 2 given cards from Binder')).toBeChecked();
         expect(within(dialog).getByLabelText(/Add their 1 card to my Binder/)).toBeChecked();
     });
@@ -284,7 +284,7 @@ describe('TradeSummary — confirming a trade', () => {
         });
         expect(await screen.findByText('Trade confirmed')).toBeInTheDocument();
         expect(props.clearTrade).toHaveBeenCalledTimes(1);
-        await waitFor(() => expect(screen.queryByText(/Giving 2 cards/)).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByText(/You give 2 cards/)).not.toBeInTheDocument());
     });
 
     it.each([

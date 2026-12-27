@@ -787,7 +787,7 @@ const BinderCollection = ({ isWanted = false }) => {
 
     /**
      * Appends one copy of each selected card to the trade draft: Want List
-     * cards go on the side I want, Binder cards on the side I have. Cards
+     * cards go on their side of the trade, Binder cards on mine. Cards
      * stay in the Binder until the trade is confirmed.
      */
     const addSelectedToTrade = () => {
@@ -807,7 +807,7 @@ const BinderCollection = ({ isWanted = false }) => {
         }
         setSelectedKeys(new Set());
         const label = `${rows.length} ${rows.length === 1 ? 'card' : 'cards'}`;
-        const message = `Added ${label} to ${viewingWants ? 'Cards I Want' : 'Cards I Have'}`;
+        const message = `Added ${label} to ${viewingWants ? 'Their cards' : 'My cards'}`;
         setTradeToast(message);
         setToast(message);
     };
