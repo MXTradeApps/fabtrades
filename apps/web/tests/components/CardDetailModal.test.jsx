@@ -136,7 +136,7 @@ describe('CardDetailModal', () => {
         await renderModal({ path: '/sets/1', addToTrade });
         fireEvent.click(screen.getByRole('button', { name: 'Add to my cards' }));
         expect(addToTrade).toHaveBeenCalledWith('have', pricedPrinting);
-        expect(screen.getByText('Added Lightning Press to my cards')).toBeInTheDocument();
+        expect(screen.getByText('Added Lightning Press to My cards')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View trade', hidden: true })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Want List' })).toBeInTheDocument();
     });
@@ -148,7 +148,7 @@ describe('CardDetailModal', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Add to their cards' }));
         expect(addToTrade).toHaveBeenCalledWith('want', pricedPrinting);
         expect(screen.getByRole('dialog')).toBe(dialog);
-        expect(screen.getByText('Added Lightning Press to their cards')).toBeInTheDocument();
+        expect(screen.getByText('Added Lightning Press to Their cards')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'View trade' })).not.toBeInTheDocument();
     });
 

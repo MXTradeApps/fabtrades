@@ -34,7 +34,18 @@ import { upsertEntry, getBinderEntries } from '../../services/binder.js';
 import { targetOwnedBinderId } from '../../utils/openBinder.js';
 import { formatCardType } from '../../utils/searchUtils.js';
 
-const TRADE_SIDE_TITLES = { have: 'my cards', want: 'their cards' };
+const TRADE_SIDE_TITLES = { have: 'My cards', want: 'Their cards' };
+
+// Filled in the their-side slate, with whichever text colour reads on it.
+const theirLeadSx = (t) => {
+    const slate = t.palette.theirSide?.main;
+    if (!slate) return {};
+    return {
+        bgcolor: slate,
+        color: t.palette.getContrastText(slate),
+        '&:hover': { bgcolor: slate, filter: 'brightness(0.92)' },
+    };
+};
 
 function versionLabel(card) {
     const finish = formatCardType(card.subTypeName) || card.subTypeName || 'Normal';
@@ -379,8 +390,9 @@ export function CardDetailModal({
                                     <Button
                                         key={tradeSide}
                                         variant={i === 0 ? 'contained' : 'outlined'}
-                                        // Copper is my side and blue is theirs, so the lead button says whose it is.
-                                        color={i === 0 ? (tradeSide === 'have' ? 'primary' : 'info') : 'inherit'}
+                                        // Copper is my side and slate is theirs, so the lead button says whose it is.
+                                        color={i === 0 && tradeSide === 'have' ? 'primary' : 'inherit'}
+                                        sx={i === 0 && tradeSide === 'want' ? theirLeadSx : undefined}
                                         startIcon={<SwapHorizRounded />}
                                         onClick={() => handleAddToTrade(tradeSide)}
                                         fullWidth

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Box, ButtonBase, IconButton, Menu, MenuItem } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import { sideColor } from '../../theme/tokens.js';
 
 const SIDES = [
-    { side: 'have', short: 'Mine', label: 'Add to my cards', color: 'primary.main' },
-    { side: 'want', short: 'Theirs', label: 'Add to their cards', color: 'info.main' },
+    { side: 'have', short: 'Mine', label: 'Add to my cards', color: sideColor.mine },
+    { side: 'want', short: 'Theirs', label: 'Add to their cards', color: sideColor.theirs },
 ];
 
 /**
@@ -75,7 +76,7 @@ const AddToTradeControl = ({ cardName, onAdd, compact = false }) => {
                         fontWeight: 650,
                         whiteSpace: 'nowrap',
                         transition: 'color 120ms ease, border-color 120ms ease, background-color 120ms ease',
-                        // Each side keeps its own color: copper is mine, blue is theirs.
+                        // Each side keeps its own color: copper is mine, slate is theirs.
                         '&:hover': { color, borderColor: color, bgcolor: 'action.hover' },
                     }}
                 >
