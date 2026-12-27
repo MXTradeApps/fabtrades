@@ -22,7 +22,7 @@ const renderPanel = (props = {}) => {
     onAddCard: jest.fn(),
     onRemoveCard: jest.fn(),
     onUpdateQuantity: jest.fn(),
-    title: 'Cards I Want',
+    title: 'Their cards',
     ...props,
   };
   render(
@@ -41,8 +41,8 @@ describe('CardPanel', () => {
   });
 
   test('renders the panel title', () => {
-    renderPanel({ title: 'Cards I Want' });
-    expect(screen.getByText('Cards I Want')).toBeInTheDocument();
+    renderPanel({ title: 'Their cards' });
+    expect(screen.getByText('Their cards')).toBeInTheDocument();
   });
 
   test('renders the search input inline with the title', () => {

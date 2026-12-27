@@ -30,8 +30,8 @@ const pricedOnLabel = () =>
  * @param {object} props
  * @param {boolean} props.open
  * @param {() => void} props.onClose
- * @param {Array} props.items - "Cards I Have", as post items
- * @param {Array} props.wants - "Cards I Want", as post items
+ * @param {Array} props.items - "My cards", as post items
+ * @param {Array} props.wants - "Their cards", as post items
  * @param {(mode: 'wtt'|'wts') => string|null} props.getLink - The shared trade
  *   URL for a mode; WTS links only the cards being sold.
  * @param {(url: string) => Promise<string>} [props.shorten] - Long URL to short;

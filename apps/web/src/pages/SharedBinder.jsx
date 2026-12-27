@@ -353,7 +353,7 @@ const SharedBinder = () => {
         });
 
         const shortName = live?.name || stub.name || 'Card';
-        showToast(`Added ${shortName} to trade calculator`);
+        showToast(`Added ${shortName} to Their cards`);
     };
 
     return (
