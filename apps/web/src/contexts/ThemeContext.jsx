@@ -43,6 +43,7 @@ const buildTheme = (mode) => {
             error: { main: t.loss, contrastText: '#FFFFFF' },
             warning: { main: t.warn, contrastText: isDark ? '#1A1206' : '#FFFFFF' },
             info: { main: t.info, contrastText: '#FFFFFF' },
+            theirSide: { main: t.theirs, contrastText: '#FFFFFF' },
             background: {
                 default: t.bg,
                 paper: t.surface,
