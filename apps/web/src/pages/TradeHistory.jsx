@@ -18,7 +18,6 @@ import {
     DialogActions,
     Snackbar
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import {
     HistoryRounded,
     SwapHorizRounded,
@@ -34,7 +33,7 @@ import { useCardData } from '../hooks/useCardData.jsx';
 import { useCardDetail } from '../contexts/CardDetailContext.jsx';
 import { normalizeTradeList, tradeDisplayName } from '../utils/tradeItems.js';
 import { tradeVerdict } from '../utils/trade.js';
-import { sideColor, tk } from '../theme/tokens.js';
+import { sideColor } from '../theme/tokens.js';
 import { CardThumbnail } from '../components/ui/CardImagePreview.jsx';
 import Header from '../components/elements/Header.jsx';
 import { Page, PageHeader, Panel, EmptyState } from '../components/layout/Page.jsx';
@@ -267,21 +266,13 @@ const TradeHistory = () => {
                                                 {formatDate(trade.created_at)}
                                             </Typography>
                                         </Box>
-                                        {/* Same words and colours as the trade calculator:
-                                            whoever came out ahead, in that side's colour. */}
+                                        {/* Same words as the trade calculator, in plain text. */}
                                         <Chip
                                             size="small"
                                             label={tradeVerdict(diffValue, {
                                                 format: (amount) => formatTradeMoney(amount, trade.currency_symbol),
                                             }).text}
-                                            color={diffValue <= -0.01 ? 'primary' : 'default'}
-                                            sx={(t) => ({
-                                                flexShrink: 0,
-                                                ...(diffValue >= 0.01 && {
-                                                    bgcolor: alpha(tk(t).theirs, t.palette.mode === 'dark' ? 0.16 : 0.12),
-                                                    color: tk(t).theirs,
-                                                }),
-                                            })}
+                                            sx={{ flexShrink: 0, color: 'text.primary' }}
                                         />
                                         <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
                                             <Tooltip title="Load this trade">

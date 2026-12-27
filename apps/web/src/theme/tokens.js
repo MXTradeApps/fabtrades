@@ -37,9 +37,8 @@ export const tokens = {
         loss: '#C9372C',
         warn: '#B86E00',
         info: '#1F6FB2',
-        // The other trader's side. A crimson that leans rose, to sit apart from
-        // the copper accent and from the orange-red `loss` used for price drops.
-        theirs: '#B3214E',
+        // The other trader's side: a quiet slate, so copper stays the one accent.
+        theirs: '#5F6B7A',
         overlay: 'rgba(30, 22, 18, 0.45)',
         shadowSm: '0 1px 2px rgba(30, 22, 18, 0.06), 0 1px 1px rgba(30, 22, 18, 0.03)',
         shadowMd: '0 4px 16px -4px rgba(30, 22, 18, 0.12), 0 2px 4px rgba(30, 22, 18, 0.04)',
@@ -66,7 +65,7 @@ export const tokens = {
         loss: '#F06A62',
         warn: '#E8A23B',
         info: '#62AEEA',
-        theirs: '#EF5F82',
+        theirs: '#C3CCD6',
         overlay: 'rgba(0, 0, 0, 0.6)',
         shadowSm: '0 1px 2px rgba(0, 0, 0, 0.35)',
         shadowMd: '0 8px 24px -8px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.3)',
@@ -82,8 +81,7 @@ export const shell = {
 };
 
 // The two sides of a trade. Each colour means that side and nothing else:
-// copper is mine, crimson is theirs. Green stays with price gains, and price
-// drops and errors keep the separate orange-red `loss`.
+// copper is mine, slate is theirs. Green and red stay with price movement.
 export const sideColor = { mine: 'primary.main', theirs: 'theirSide.main' };
 
 // Tokens for whichever theme is active. Falls back by palette mode so

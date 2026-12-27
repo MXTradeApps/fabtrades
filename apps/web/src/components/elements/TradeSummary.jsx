@@ -219,12 +219,9 @@ const TradeSummary = ({
     const showLowDiff = Math.abs(lowDiff) >= 0.01 || haveLowTotal > 0 || wantLowTotal > 0;
     const verdict = tradeVerdict(diff, { hasCards });
     const even = verdict.side === 'even' || verdict.side === 'empty';
-    // The side that comes out ahead takes that side's colour; the words carry the meaning.
-    const verdictColor = verdict.side === 'them'
-        ? sideColor.theirs
-        : verdict.side === 'you'
-            ? sideColor.mine
-            : verdict.side === 'even' ? 'text.primary' : 'text.secondary';
+    // The verdict is plain text either way: the words say who is ahead, and
+    // the side colours stay on the markers and the bar.
+    const verdictColor = verdict.side === 'empty' ? 'text.secondary' : 'text.primary';
 
     const clearUrlButton = hasLoadedFromURL && urlTradeData && (
         <Tooltip title="Clear loaded trade data from URL">
