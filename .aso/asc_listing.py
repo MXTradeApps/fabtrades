@@ -175,6 +175,14 @@ def set_text(app_id, version_id):
                 },
             )["data"]
             print(f"Added app info language {locale}")
+            # Apple adds the matching version language on its own when an app
+            # info language is created, so read the list again before adding.
+            version_locs = by_locale(
+                call(
+                    "GET",
+                    f"/appStoreVersions/{version_id}/appStoreVersionLocalizations",
+                )["data"]
+            )
         if locale not in version_locs:
             version_locs[locale] = call(
                 "POST",
