@@ -37,6 +37,23 @@ void main() {
       expect(should(scans(2)), isTrue);
     });
 
+    test('fires at 20 cards added in one running total, not before', () {
+      final s = const ReviewPromptState()
+          .withCardsAdded(t0, 12)
+          .withCardsAdded(t0, 7);
+      expect(should(s), isFalse);
+      expect(ReviewPromptPolicy.qualifyingRule(s), isNull);
+      final full = s.withCardsAdded(t0, 1);
+      expect(should(full), isTrue);
+      expect(ReviewPromptPolicy.qualifyingRule(full), 'cards_added');
+    });
+
+    test('fires on a won life tracker game', () {
+      final s = const ReviewPromptState().withGameWon(t0);
+      expect(should(s), isTrue);
+      expect(ReviewPromptPolicy.qualifyingRule(s), 'games_won');
+    });
+
     test('never with nothing recorded', () {
       expect(should(const ReviewPromptState()), isFalse);
     });
@@ -58,7 +75,7 @@ void main() {
       expect(should(s, now: later.add(const Duration(days: 1))), isTrue);
     });
 
-    test('respects the 60-day cooldown and needs fresh moments after', () {
+    test('respects the 30-day cooldown and needs fresh moments after', () {
       final prompted = trades(3).withPrompted(later);
       expect(prompted.confirmedTrades, 0);
       expect(prompted.scanMatches, 0);
@@ -67,8 +84,8 @@ void main() {
       for (var i = 0; i < 3; i++) {
         s = s.withTradeConfirmed(later);
       }
-      expect(should(s, now: later.add(const Duration(days: 59))), isFalse);
-      expect(should(s, now: later.add(const Duration(days: 60))), isTrue);
+      expect(should(s, now: later.add(const Duration(days: 29))), isFalse);
+      expect(should(s, now: later.add(const Duration(days: 30))), isTrue);
 
       // Cooldown over but no new positive moments yet.
       expect(should(prompted, now: later.add(const Duration(days: 90))),
@@ -82,6 +99,23 @@ void main() {
           .withScanMatch(t0)
           .withTradeConfirmed(later);
       expect(s.firstSeenAt, t0);
+    });
+
+    test('a request resets the new counters and counts itself', () {
+      final s = const ReviewPromptState()
+          .withCardsAdded(t0, 25)
+          .withGameWon(t0)
+          .withPrompted(later)
+          .withCardsAdded(later, 3)
+          .withPrompted(later);
+      expect(s.cardsAdded, 0);
+      expect(s.gamesWon, 0);
+      expect(s.promptCount, 2);
+      final back = ReviewPromptState.fromJson(
+          s.withCardsAdded(later, 4).withGameWon(later).toJson());
+      expect(back.cardsAdded, 4);
+      expect(back.gamesWon, 1);
+      expect(back.promptCount, 2);
     });
 
     test('round-trips through JSON', () {

@@ -79,8 +79,28 @@ final appUpdateRepositoryProvider = Provider<AppUpdateRepository>(
 /// App Store / Play Store rating prompt, asked only after positive moments.
 /// Local-only state; see `ReviewPromptPolicy`.
 final reviewPromptRepositoryProvider = Provider<ReviewPromptRepository>(
-  (ref) => ReviewPromptRepository(ref.watch(sharedPreferencesProvider)),
+  (ref) => ReviewPromptRepository(
+    ref.watch(sharedPreferencesProvider),
+    // "Requested", not "shown": the stores never report whether it appeared.
+    onRequested: (properties) => ref
+        .read(analyticsProvider)
+        .capture('review_prompt_requested', properties),
+  ),
 );
+
+/// Counts cards added to a Binder or the trade draft toward the rating
+/// prompt. Trade draft adds, and any add while the draft holds cards, only
+/// count: the ask waits until no trade is being built.
+void _recordCardsAddedForReview(Ref ref, int quantity,
+    {bool tradeAdd = false}) {
+  final draft = tradeAdd ? null : ref.read(tradeDraftProvider);
+  unawaited(ref.read(reviewPromptRepositoryProvider).recordCardsAdded(
+        quantity,
+        tradeInProgress: draft == null ||
+            draft.haveItems.isNotEmpty ||
+            draft.wantItems.isNotEmpty,
+      ));
+}
 
 /// Short `fabtrades.net/t/…` links for shared trades.
 final tradeLinkShortenerProvider =
@@ -1172,6 +1192,7 @@ class BinderNotifier extends Notifier<List<BinderEntry>> {
       ];
     }
     _persist();
+    if (!isWanted) _recordCardsAddedForReview(ref, quantity);
     return true;
   }
 
@@ -1460,6 +1481,10 @@ class BinderNotifier extends Notifier<List<BinderEntry>> {
       state = prior;
       return false;
     }
+    _recordCardsAddedForReview(ref, [
+      for (final add in adds)
+        if (add.destination != fabraryDestinationWant) add.quantity,
+    ].fold(0, (sum, q) => sum + q));
     final account = ref.read(accountProvider).value;
     if (account != null) {
       try {
@@ -1757,6 +1782,7 @@ class TradeDraftNotifier extends Notifier<Trade> {
     state = side == TradeSide.have
         ? state.copyWith(haveItems: items)
         : state.copyWith(wantItems: items);
+    _recordCardsAddedForReview(ref, quantity, tradeAdd: true);
     ref.read(analyticsProvider).capture('trade_card_added', {
       'side': side.analyticsLabel,
       'source': source,

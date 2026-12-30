@@ -148,6 +148,22 @@ void main() {
       expect(c.read(lifeTrackerProvider).timerRemainingSeconds, 55 * 60);
     });
 
+    test('the opponent settling at 0 counts a win toward the rating prompt',
+        () async {
+      final c = await container();
+      final n = c.read(lifeTrackerProvider.notifier);
+      final start = c.read(lifeTrackerProvider).you.life;
+      n.adjustLife(opponent: false, delta: -start);
+      n.commitPending(false);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(reviewPromptRepositoryProvider).load().gamesWon, 0);
+
+      n.adjustLife(opponent: true, delta: -start);
+      n.commitPending(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.read(reviewPromptRepositoryProvider).load().gamesWon, 1);
+    });
+
     test('startGame restores starting lives, clears history, and starts timer',
         () async {
       final c = await container();

@@ -183,6 +183,15 @@ class LifeTrackerNotifier extends Notifier<LifeTrackerState> {
         ? state.copyWith(opponent: settled, history: history)
         : state.copyWith(you: settled, history: history);
     _persist();
+    // The opponent settling at 0 is a win: a good moment to ask for a rating,
+    // unless a trade is being built.
+    if (opponent && to == 0 && from > 0) {
+      final draft = ref.read(tradeDraftProvider);
+      unawaited(ref.read(reviewPromptRepositoryProvider).recordGameWon(
+            tradeInProgress:
+                draft.haveItems.isNotEmpty || draft.wantItems.isNotEmpty,
+          ));
+    }
   }
 
   void toggleTimer() {
