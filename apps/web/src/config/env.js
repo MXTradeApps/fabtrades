@@ -47,6 +47,12 @@ export const posthogConfig = () => {
     return key ? { key, host: read('VITE_POSTHOG_HOST') ?? 'https://us.i.posthog.com' } : null;
 };
 
+/**
+ * The Meta (Facebook) pixel id, or null when ads are not being measured (local
+ * dev, previews). Public: it is visible in the page source of any site using it.
+ */
+export const metaPixelId = () => read('VITE_META_PIXEL_ID');
+
 export const isProduction = () => appEnv() === 'production';
 
 /**

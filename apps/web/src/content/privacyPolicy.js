@@ -10,7 +10,7 @@
  * { type: 'ul', items: [...] } for a bulleted list.
  */
 
-export const PRIVACY_EFFECTIVE_DATE = 'November 17, 2026';
+export const PRIVACY_EFFECTIVE_DATE = 'January 1, 2027';
 
 export const PRIVACY_CONTACT_EMAIL = 'mxbloombusiness@gmail.com';
 
@@ -45,7 +45,8 @@ export const privacySections = [
             {
                 type: 'ul',
                 items: [
-                    'Usage and analytics data. We use Google Analytics to understand how the Website is used. Google Analytics collects information such as the pages you visit, time spent on the site, approximate location (city/country level, derived from your IP address), browser and device type, and sets cookies to distinguish visitors. This data is aggregated and does not directly identify you. We also use PostHog, a product analytics service, to record page views on the Website and a small number of actions (such as adding a card to a trade or tapping a link to the App), together with the referring site and any campaign tags on the link you arrived from (for example, a link in a video description). We do not use this data for advertising.',
+                    'Usage and analytics data. We use Google Analytics to understand how the Website is used. Google Analytics collects information such as the pages you visit, time spent on the site, approximate location (city/country level, derived from your IP address), browser and device type, and sets cookies to distinguish visitors. This data is aggregated and does not directly identify you. We also use PostHog, a product analytics service, to record page views on the Website and a small number of actions (such as adding a card to a trade or tapping a link to the App), together with the referring site and any campaign tags on the link you arrived from (for example, a link in a video description).',
+                    'Advertising measurement. We run ads for FAB Trades on Facebook and Instagram, and the Website uses the Meta Pixel to measure them. When the pixel runs, Meta receives the pages you view on the Website, a small number of actions (such as adding a card to a trade or tapping a link to the App), your IP address, browser and device details, and Meta\u2019s own cookie identifiers. Meta may link this to your Facebook or Instagram account and uses it to report how our ads perform and to decide who sees them. If your device is set to a time zone in the United Kingdom, the European Union, or elsewhere in Europe, the pixel stays off unless you choose \u201cAllow\u201d on the banner we show you. The pixel is not used in the App.',
                     'Account information (optional). If you choose to sign in with Discord, Google, Apple, or email, we receive your user ID, username or display name, email address, and avatar (when provided) from the identity provider through our authentication provider, Supabase. Signing in is entirely optional — all core features work without an account.',
                     'Saved trade data (optional). If you are signed in and save a trade, the trade contents (card names, quantities, prices, and totals) are stored in our database, linked to your account, so you can view them later in your trade history.',
                     'Local preferences. Settings such as light/dark theme and your current (unsaved) trade lists are stored locally in your browser (localStorage) and are not transmitted to us.'
@@ -80,14 +81,18 @@ export const privacySections = [
                 items: [
                     'To provide the Services: fetching card prices, balancing trades, identifying scanned cards, syncing your lists when signed in, and granting FABTrades Pro access after a purchase.',
                     'To understand aggregate usage of the Website (via Google Analytics and PostHog) and of the App (via PostHog) so we can improve features and performance.',
+                    'To measure and improve our own ads for FAB Trades on Facebook and Instagram (Website only, via the Meta Pixel).',
                     'To maintain the security and integrity of the Services.'
                 ]
             },
             {
                 type: 'p',
                 text:
-                    'We do not use your information for advertising, profiling, or ' +
-                    'automated decision-making, and we never sell it to third parties.'
+                    'The only advertising use of your information is the Meta Pixel ' +
+                    'measurement on the Website described above. We do not use your ' +
+                    'information for profiling or automated decision-making, we do not ' +
+                    'use App data for advertising, and we never sell your information ' +
+                    'to third parties.'
             }
         ]
     },
@@ -105,6 +110,7 @@ export const privacySections = [
                 items: [
                     'Google Analytics (Website only) — usage analytics. See Google\u2019s Privacy Policy at https://policies.google.com/privacy. You can opt out of Google Analytics with the browser add-on at https://tools.google.com/dlpage/gaoptout.',
                     'PostHog (Website and App) — product usage analytics (page views and a few actions on the Website; screens, feature interactions, and subscription funnel events in the App). See https://posthog.com/privacy.',
+                    'Meta Pixel (Website only) — advertising measurement for our Facebook and Instagram ads. See Meta\u2019s Privacy Policy at https://www.facebook.com/privacy/policy/. You can review how Meta uses activity from other sites at https://www.facebook.com/off-facebook-activity.',
                     'Supabase — database and authentication hosting (card catalog, prices, accounts, synced lists, and saved trades). See https://supabase.com/privacy.',
                     'Apple — Sign in with Apple and App Store billing for FABTrades Pro on iOS. See https://www.apple.com/legal/privacy/.',
                     'Google — Sign in with Google and Google Play billing for FABTrades Pro on Android. See https://policies.google.com/privacy.',
@@ -124,8 +130,12 @@ export const privacySections = [
                 text:
                     'The Website uses cookies set by Google Analytics (such as _ga) and ' +
                     'by PostHog (a cookie whose name starts with ph_) to ' +
-                    'distinguish visitors, and localStorage to remember your preferences ' +
-                    'and sign-in session. You can block or delete cookies in your browser ' +
+                    'distinguish visitors, cookies set by the Meta Pixel (such as _fbp ' +
+                    'and _fbc) when the pixel runs, and localStorage to remember your ' +
+                    'preferences, your answer to the advertising cookie banner, ' +
+                    'and sign-in session. To change your answer to the banner, clear this ' +
+                    'site\u2019s data in your browser and the banner will ask again. You ' +
+                    'can block or delete cookies in your browser ' +
                     'settings; the Website remains fully functional without them. The App ' +
                     'does not use cookies.'
             }

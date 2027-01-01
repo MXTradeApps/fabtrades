@@ -14,6 +14,7 @@ import { AuthProvider } from './contexts/AuthContext.jsx';
 import { EntitlementProvider } from './contexts/EntitlementContext.jsx';
 import { CardDetailProvider } from './contexts/CardDetailContext.jsx';
 import { CardDetailHost } from './components/cardDetail/CardDetailModal.jsx';
+import AdConsentBanner from './components/elements/AdConsentBanner.jsx';
 
 function App() {
     return (
@@ -38,6 +39,7 @@ function App() {
                             <Route path="/terms" element={<TermsOfUse />} />
                             <Route path="/support" element={<Support />} />
                         </Routes>
+                        <AdConsentBanner />
                         <CardDetailHost />
                     </CardDetailProvider>
                 </Router>
