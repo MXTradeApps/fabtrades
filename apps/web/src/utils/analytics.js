@@ -1,4 +1,5 @@
-// Analytics for the web app, sent to two places:
+// Analytics for the web app, sent to two places (plus the Meta pixel, which
+// has its own rules in metaPixel.js):
 //
 // - Google Analytics, whose tag is loaded by index.html.
 // - PostHog, the same project the mobile app reports to, started by
@@ -11,6 +12,7 @@
 // a visit turned into use.
 
 import posthog from 'posthog-js';
+import { trackMetaEvent } from './metaPixel.js';
 
 let posthogStarted = false;
 
@@ -95,6 +97,8 @@ export const trackEvent = (name, params = {}) => {
     } catch {
         // Ignored on purpose; see above.
     }
+    // Meta pixel, only when it is running (production, and allowed by the visitor).
+    trackMetaEvent(name, params);
 };
 
 /** A tap on an App Store / Google Play link. */

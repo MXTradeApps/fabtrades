@@ -8,7 +8,8 @@ import { CardDataProvider } from "./hooks/useCardData.jsx";
 import { PriceProvider } from "./contexts/PriceContext.jsx";
 import { ThemeModeProvider, useThemeMode } from "./contexts/ThemeContext.jsx";
 import { initPostHog, landingPath } from "./utils/analytics.js";
-import { appEnv, posthogConfig } from "./config/env.js";
+import { initMetaPixel } from "./utils/metaPixel.js";
+import { appEnv, metaPixelId, posthogConfig } from "./config/env.js";
 
 // Remember the page this visit started on before any navigation happens.
 landingPath();
@@ -16,6 +17,10 @@ landingPath();
 // Start analytics before rendering, so the first page view is recorded with the
 // campaign tags (utm_source, ...) still in the address bar.
 initPostHog({ ...posthogConfig(), appEnv: appEnv() });
+
+// Meta pixel for ad measurement. Production only (the id is unset elsewhere),
+// and visitors in the UK and Europe are asked first; see utils/metaPixel.js.
+initMetaPixel({ pixelId: metaPixelId() });
 
 // Wrapper component that applies the dynamic theme
 const ThemedApp = () => {

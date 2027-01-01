@@ -28,7 +28,7 @@
   NODE_VERSION = "18"
   # Tell Netlify to ignore these environment variables in secret scanning
   # These are Supabase public keys that are safe to expose in client-side code
-  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,VITE_POSTHOG_KEY"
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,VITE_POSTHOG_KEY,VITE_META_PIXEL_ID"
   # PostHog project token: public and write-only, the same one the mobile app
   # ships in apps/mobile/env. Events carry app_env so staging filters out.
   VITE_POSTHOG_KEY = "phc_vwZeKtRGcGbQjotwKxYDrX2CurGwoCJkA5nfJdzs95EF"
@@ -42,6 +42,9 @@
   VITE_APP_ENV = "production"
   VITE_SUPABASE_URL = "https://tenrvaghaspwdvnwvgrh.supabase.co"
   VITE_SUPABASE_ANON_KEY = "sb_publishable_ohMvMDesyA2rr4Y4nfALpg_i0N-swkr"
+  # Meta (Facebook) pixel for ad measurement. Public id; production only, so
+  # previews and staging never report to Meta.
+  VITE_META_PIXEL_ID = "1182399691161478"
 
 # Previews talk to staging (fabloodle) so they cannot read or write production
 # user data. Web still cannot sell Pro — purchases live in the apps — but trade
